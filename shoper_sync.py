@@ -104,8 +104,11 @@ def main():
         raise SystemExit("Could not find Yes on the sync confirmation modal.")
 
     print("Clicked Yes")
-    time.sleep(1)
-    print_shoper_windows(shoper)
+    for attempt in range(1, 11):
+        print(f"Check {attempt}/10")
+        print_shoper_windows(shoper)
+        if attempt < 10:
+            time.sleep(10)
 
 
 if __name__ == "__main__":
