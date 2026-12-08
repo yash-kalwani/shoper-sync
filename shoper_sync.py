@@ -1,79 +1,103 @@
 """
-Step 1: focus the Order Allocation window, click Sync, print windows after that.
+Focus Order Allocation, click Sync, dump the Application sub-window and its buttons.
 """
 import time
 
 from pywinauto import Desktop
 
 TARGET = "Order Allocation Scanning-08V-MH-SAINATH ENTERPRISES - MDC"
+DIALOG = "application"
 
 
 def norm(text):
     return " ".join((text or "").split()).lower()
 
 
-def window_title(window):
+def label_of(el):
     try:
-        return window.window_text() or ""
+        text = el.window_text() or ""
+    except Exception:
+        text = ""
+    try:
+        name = el.element_info.name or ""
+    except Exception:
+        name = ""
+    return text or name
+
+
+def control_type_of(el):
+    try:
+        return str(el.element_info.control_type or "")
     except Exception:
         return ""
 
 
 def find_target(desktop):
     for window in desktop.windows():
-        if norm(window_title(window)) == norm(TARGET):
+        if norm(label_of(window)) == norm(TARGET):
             return window
     return None
 
 
 def find_sync(window):
     for btn in window.descendants(control_type="Button"):
-        try:
-            name = (btn.window_text() or btn.element_info.name or "").strip()
-        except Exception:
-            continue
-        if name.lower() == "sync":
+        if norm(label_of(btn)) == "sync":
             return btn
     return None
 
 
-def print_windows(desktop, shoper):
-    print("Top-level windows:")
-    for window in desktop.windows():
-        title = window_title(window)
-        if title:
-            print(" -", repr(title))
+def find_application(shoper, timeout=10):
+    end = time.time() + timeout
+    while time.time() < end:
+        try:
+            for child in shoper.descendants(control_type="Window"):
+                if DIALOG in norm(label_of(child)):
+                    return child
+        except Exception:
+            pass
+        time.sleep(0.3)
+    return None
 
-    print("Window-type children inside Shoper:")
+
+def dump_dialog(dialog):
+    print("Application sub-window:")
+    print("  name:", repr(label_of(dialog)))
+    print("  control_type:", control_type_of(dialog))
     try:
-        for child in shoper.descendants(control_type="Window"):
-            title = window_title(child)
-            name = ""
-            try:
-                name = child.element_info.name or ""
-            except Exception:
-                pass
-            label = title or name
-            if label:
-                print(" -", repr(label))
+        print("  class_name:", repr(dialog.element_info.class_name))
+    except Exception:
+        pass
+    try:
+        print("  rectangle:", dialog.element_info.rectangle)
+    except Exception:
+        pass
+
+    print("Controls inside Application:")
+    try:
+        children = list(dialog.descendants())
     except Exception as exc:
-        print(" - could not list children:", exc)
+        print("  could not list descendants:", exc)
+        return
+
+    if not children:
+        print("  (none)")
+        return
+
+    for child in children:
+        name = label_of(child)
+        ctype = control_type_of(child)
+        if not name and not ctype:
+            continue
+        print("  -", repr(name), "|", ctype)
 
 
 def main():
     desktop = Desktop(backend="uia")
     shoper = find_target(desktop)
     if not shoper:
-        print("Could not find window:")
-        print(" ", TARGET)
-        print("Open windows:")
-        for window in desktop.windows():
-            title = window_title(window)
-            if title:
-                print(" -", repr(title))
-        raise SystemExit(1)
+        raise SystemExit("Could not find Order Allocation window.")
 
-    print("Focusing:", window_title(shoper))
+    print("Focusing Shoper")
     shoper.set_focus()
     time.sleep(0.3)
 
@@ -83,9 +107,12 @@ def main():
 
     print("Clicking Sync")
     sync.click_input()
-    time.sleep(1)
 
-    print_windows(desktop, shoper)
+    dialog = find_application(shoper)
+    if not dialog:
+        raise SystemExit("Could not find Application sub-window inside Shoper.")
+
+    dump_dialog(dialog)
 
 
 if __name__ == "__main__":
