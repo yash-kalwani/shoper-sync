@@ -34,14 +34,44 @@ The Sync confirm is a **custom overlay** on the grid: “Click Yes to Sync??” 
    - nothing else → stop
 4. If Order Downloading appears, **poll** until it is there (do not sleep a fixed time), then click **OK**. Max wait currently 5 minutes.
 
-## How to run on the Shoper PC
+## Clone the repo
 
 ```powershell
+git clone https://github.com/yash-kalwani/shoper-sync.git
 cd shoper-sync
+```
+
+If Git is not installed:
+
+```powershell
+winget install -e --id Git.Git
+```
+
+Then close PowerShell, open a new one, and run the clone command.
+
+Without Git, download the zip instead:
+
+```powershell
+Invoke-WebRequest -Uri "https://github.com/yash-kalwani/shoper-sync/archive/refs/heads/main.zip" -OutFile "$env:USERPROFILE\Desktop\shoper-sync.zip"
+Expand-Archive "$env:USERPROFILE\Desktop\shoper-sync.zip" -DestinationPath "$env:USERPROFILE\Desktop" -Force
+cd "$env:USERPROFILE\Desktop\shoper-sync-main"
+```
+
+## Run the Python script
+
+Shoper must already be on the Order Scanning screen. Run PowerShell as administrator if Shoper is running as administrator.
+
+```powershell
 py -m pip install -r requirements.txt
 py shoper_sync.py
 ```
 
-Shoper must already be on the Order Scanning screen. Run Python as administrator if Shoper is running as administrator.
+Later updates:
+
+```powershell
+cd shoper-sync
+git pull
+py shoper_sync.py
+```
 
 Repo: https://github.com/yash-kalwani/shoper-sync
