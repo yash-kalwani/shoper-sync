@@ -1,12 +1,12 @@
 """
-Focus Order Allocation, click Sync, dump the Application sub-window and its buttons.
+Focus Order Allocation, click Sync, then Yes on the sync confirmation modal.
 """
 import time
 
 from pywinauto import Desktop
 
 TARGET = "Order Allocation Scanning-08V-MH-SAINATH ENTERPRISES - MDC"
-DIALOG = "application"
+SYNC_CONFIRMATION_MODAL = "application"
 
 
 def norm(text):
@@ -25,13 +25,6 @@ def label_of(el):
     return text or name
 
 
-def control_type_of(el):
-    try:
-        return str(el.element_info.control_type or "")
-    except Exception:
-        return ""
-
-
 def find_target(desktop):
     for window in desktop.windows():
         if norm(label_of(window)) == norm(TARGET):
@@ -46,12 +39,12 @@ def find_sync(window):
     return None
 
 
-def find_application(shoper, timeout=10):
+def find_sync_confirmation_modal(shoper, timeout=10):
     end = time.time() + timeout
     while time.time() < end:
         try:
             for child in shoper.descendants(control_type="Window"):
-                if DIALOG in norm(label_of(child)):
+                if SYNC_CONFIRMATION_MODAL in norm(label_of(child)):
                     return child
         except Exception:
             pass
@@ -59,36 +52,12 @@ def find_application(shoper, timeout=10):
     return None
 
 
-def dump_dialog(dialog):
-    print("Application sub-window:")
-    print("  name:", repr(label_of(dialog)))
-    print("  control_type:", control_type_of(dialog))
-    try:
-        print("  class_name:", repr(dialog.element_info.class_name))
-    except Exception:
-        pass
-    try:
-        print("  rectangle:", dialog.element_info.rectangle)
-    except Exception:
-        pass
-
-    print("Controls inside Application:")
-    try:
-        children = list(dialog.descendants())
-    except Exception as exc:
-        print("  could not list descendants:", exc)
-        return
-
-    if not children:
-        print("  (none)")
-        return
-
-    for child in children:
-        name = label_of(child)
-        ctype = control_type_of(child)
-        if not name and not ctype:
-            continue
-        print("  -", repr(name), "|", ctype)
+def click_yes(modal):
+    for btn in modal.descendants(control_type="Button"):
+        if norm(label_of(btn)).replace("&", "") == "yes":
+            btn.click_input()
+            return True
+    return False
 
 
 def main():
@@ -97,7 +66,6 @@ def main():
     if not shoper:
         raise SystemExit("Could not find Order Allocation window.")
 
-    print("Focusing Shoper")
     shoper.set_focus()
     time.sleep(0.3)
 
@@ -108,11 +76,14 @@ def main():
     print("Clicking Sync")
     sync.click_input()
 
-    dialog = find_application(shoper)
-    if not dialog:
-        raise SystemExit("Could not find Application sub-window inside Shoper.")
+    modal = find_sync_confirmation_modal(shoper)
+    if not modal:
+        raise SystemExit("Could not find sync confirmation modal.")
 
-    dump_dialog(dialog)
+    if not click_yes(modal):
+        raise SystemExit("Could not find Yes on the sync confirmation modal.")
+
+    print("Clicked Yes")
 
 
 if __name__ == "__main__":
