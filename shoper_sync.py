@@ -60,6 +60,26 @@ def click_yes(modal):
     return False
 
 
+def print_shoper_windows(shoper):
+    print("Windows inside Shoper:")
+    found = False
+    try:
+        children = list(shoper.descendants(control_type="Window"))
+    except Exception as exc:
+        print("  could not list windows:", exc)
+        return
+
+    for child in children:
+        name = label_of(child)
+        if not name:
+            continue
+        found = True
+        print(" -", repr(name))
+
+    if not found:
+        print(" - (none)")
+
+
 def main():
     desktop = Desktop(backend="uia")
     shoper = find_target(desktop)
@@ -84,6 +104,8 @@ def main():
         raise SystemExit("Could not find Yes on the sync confirmation modal.")
 
     print("Clicked Yes")
+    time.sleep(1)
+    print_shoper_windows(shoper)
 
 
 if __name__ == "__main__":
