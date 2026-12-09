@@ -210,14 +210,41 @@ def find_by_automation_id(root, auto_id):
     return None
 
 
-def find_browse_window(desktop, timeout=15):
+def find_browse_window(desktop, receipt, timeout=15):
     end = time.time() + timeout
     while time.time() < end:
         for window in desktop.windows():
-            if norm(label_of(window)) == BROWSE_WINDOW:
+            if BROWSE_WINDOW in norm(label_of(window)):
                 return window
+        try:
+            for child in receipt.descendants(control_type="Window"):
+                if BROWSE_WINDOW in norm(label_of(child)):
+                    return child
+        except Exception:
+            pass
         time.sleep(0.3)
     return None
+
+
+def print_visible_windows(desktop, receipt):
+    print("Top-level windows:")
+    for window in desktop.windows():
+        name = label_of(window)
+        if name:
+            print(" -", repr(name), "|", control_type_of(window))
+    print("Window children inside Goods Receipt:")
+    try:
+        found = False
+        for child in receipt.descendants(control_type="Window"):
+            name = label_of(child)
+            if not name:
+                continue
+            found = True
+            print(" -", repr(name), "|", control_type_of(child))
+        if not found:
+            print(" - (none)")
+    except Exception as exc:
+        print(" - could not list:", exc)
 
 
 def find_named_menu_item(root, needle):
@@ -371,9 +398,13 @@ def main():
     time.sleep(0.2)
     reason.type_keys("{F2}")
     print("Pressed F2")
+    time.sleep(0.5)
+    print_visible_windows(desktop, receipt)
 
-    browse = find_browse_window(desktop)
+    browse = find_browse_window(desktop, receipt)
     if not browse:
+        print("Browse still not found")
+        print_visible_windows(desktop, receipt)
         raise SystemExit("Could not find Browse window.")
     print("Found Browse")
     browse.set_focus()
