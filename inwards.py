@@ -68,7 +68,28 @@ def main():
 
     print("Clicking:", label_of(item), "|", control_type_of(item))
     item.click_input()
-    print("Clicked Jockey customization")
+    time.sleep(0.5)
+
+    print("Dropdown menu items:")
+    found = False
+    for el in item.descendants():
+        name = label_of(el)
+        ctype = control_type_of(el)
+        if not name:
+            continue
+        found = True
+        print(" -", repr(name), "|", ctype)
+
+    if not found:
+        print(" - (none under the menu item)")
+        print("Menu items inside MainMenu:")
+        for el in jockey.descendants():
+            if "menu" not in control_type_of(el).lower():
+                continue
+            name = label_of(el)
+            if not name:
+                continue
+            print(" -", repr(name), "|", control_type_of(el))
 
 
 if __name__ == "__main__":
