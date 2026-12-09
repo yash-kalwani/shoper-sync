@@ -492,7 +492,6 @@ def main():
         raise SystemExit("Could not find control AutomationId 5.")
     print("Focusing AutomationId 5")
     field5.click_input()
-    time.sleep(0.2)
     field5.type_keys("{F2}")
     print("Pressed F2 on AutomationId 5")
 
