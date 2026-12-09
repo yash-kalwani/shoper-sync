@@ -18,8 +18,13 @@ DOWNLOAD_DIALOG_TIMEOUT = 300
 DOWNLOAD_OK_DELAY = 5
 GOODS_RECEIPT = "goods receipt"
 TRANSACTION_TYPE_AUTOMATION_ID = "3"
+FIELD_4_AUTOMATION_ID = "4"
+FIELD_5_AUTOMATION_ID = "5"
 REASON_CODE_AUTOMATION_ID = "8"
 BROWSE_WINDOW = "browse"
+REF_DC_BROWSE = "ref./ dc no browse"
+REF_DC_BROWSE_TIMEOUT = 300
+REF_DC_BROWSE_POLL = 5
 
 
 def norm(text):
@@ -226,6 +231,28 @@ def find_browse_window(desktop, receipt, timeout=15):
     return None
 
 
+def find_named_window(desktop, receipt, needle, timeout=15, poll=0.3, log_checks=False):
+    needle = norm(needle)
+    end = time.time() + timeout
+    while time.time() < end:
+        if log_checks:
+            print("Checking for window:", needle)
+        for window in desktop.windows():
+            if needle in norm(label_of(window)):
+                return window
+        try:
+            for child in receipt.descendants(control_type="Window"):
+                if needle in norm(label_of(child)):
+                    return child
+        except Exception:
+            pass
+        remaining = end - time.time()
+        if remaining <= 0:
+            break
+        time.sleep(min(poll, remaining))
+    return None
+
+
 def print_visible_windows(desktop, receipt):
     print("Top-level windows:")
     for window in desktop.windows():
@@ -398,21 +425,44 @@ def main():
     time.sleep(0.2)
     reason.type_keys("{F2}")
     print("Pressed F2")
-    time.sleep(0.5)
-    print_visible_windows(desktop, receipt)
+    time.sleep(0.3)
 
-    browse = find_browse_window(desktop, receipt)
-    if not browse:
-        print("Browse still not found")
-        print_visible_windows(desktop, receipt)
-        raise SystemExit("Could not find Browse window.")
-    print("Found Browse")
-    browse.set_focus()
+    field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
+    if not field4:
+        raise SystemExit("Could not find control AutomationId 4.")
+    print("Focusing AutomationId 4")
+    field4.click_input()
     time.sleep(0.2)
-    browse.type_keys("{DOWN}")
+    field4.type_keys("{DOWN}")
     time.sleep(0.2)
-    browse.type_keys("{ENTER}")
-    print("Selected Browse item")
+    field4.type_keys("{DOWN}")
+    time.sleep(0.2)
+    field4.type_keys("{ENTER}")
+    print("Selected AutomationId 4 item")
+    time.sleep(0.3)
+
+    field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
+    if not field5:
+        raise SystemExit("Could not find control AutomationId 5.")
+    print("Focusing AutomationId 5")
+    field5.click_input()
+    print("Waiting 5 seconds")
+    time.sleep(5)
+    field5.type_keys("{F2}")
+    print("Pressed F2 on AutomationId 5")
+
+    print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
+    ref_browse = find_named_window(
+        desktop,
+        receipt,
+        REF_DC_BROWSE,
+        timeout=REF_DC_BROWSE_TIMEOUT,
+        poll=REF_DC_BROWSE_POLL,
+        log_checks=True,
+    )
+    if not ref_browse:
+        raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
+    print("Found Ref./ DC No Browse")
 
 
 if __name__ == "__main__":
