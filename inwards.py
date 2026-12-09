@@ -215,6 +215,60 @@ def find_by_automation_id(root, auto_id):
     return None
 
 
+def has_scrollbar(el):
+    try:
+        return bool(el.descendants(control_type="ScrollBar"))
+    except Exception:
+        return False
+
+
+def find_scroll_pane(root):
+    try:
+        if "pane" in control_type_of(root).lower() and has_scrollbar(root):
+            return root
+    except Exception:
+        pass
+    try:
+        panes = root.descendants(control_type="Pane")
+    except Exception:
+        return None
+    for el in panes:
+        if has_scrollbar(el):
+            return el
+    return None
+
+
+def find_scroll_pane_near(el, fallback):
+    pane = find_scroll_pane(el)
+    if pane:
+        return pane
+    current = el
+    for _ in range(6):
+        try:
+            current = current.parent()
+        except Exception:
+            break
+        if current is None:
+            break
+        pane = find_scroll_pane(current)
+        if pane:
+            return pane
+    return find_scroll_pane(fallback)
+
+
+def focus_element(el):
+    try:
+        el.set_focus()
+        return True
+    except Exception:
+        pass
+    try:
+        el.click_input()
+        return True
+    except Exception:
+        return False
+
+
 def find_browse_window(desktop, receipt, timeout=15):
     end = time.time() + timeout
     while time.time() < end:
@@ -430,15 +484,19 @@ def main():
     field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
     if not field4:
         raise SystemExit("Could not find control AutomationId 4.")
-    print("Focusing AutomationId 4")
-    field4.click_input()
+    print("Found AutomationId 4")
+
+    pane = find_scroll_pane_near(field4, receipt)
+    if not pane:
+        raise SystemExit("Could not find list pane near AutomationId 4.")
+    print("Focusing pane")
+    if not focus_element(pane):
+        raise SystemExit("Could not focus list pane.")
     time.sleep(0.2)
-    field4.type_keys("{DOWN}")
+    pane.type_keys("{DOWN}")
     time.sleep(0.2)
-    field4.type_keys("{DOWN}")
-    time.sleep(0.2)
-    field4.type_keys("{ENTER}")
-    print("Selected AutomationId 4 item")
+    pane.type_keys("{ENTER}")
+    print("Selected pane item")
     time.sleep(0.3)
 
     field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
