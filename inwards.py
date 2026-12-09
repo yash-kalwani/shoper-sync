@@ -1,6 +1,7 @@
 """
 Jockey customizations: open PT Files and type invoice numbers.
 """
+import sys
 import time
 
 from pywinauto import Desktop
@@ -9,7 +10,6 @@ TARGET = "MainMenu"
 MENU_ITEM = "jockey customization"
 PTFILES_ITEM = "ptfiles"
 PT_FILES_WINDOW = "pt files"
-INVOICE_NUMBERS = "4,5,6,7,8,9,10"
 
 
 def norm(text):
@@ -33,6 +33,17 @@ def control_type_of(el):
         return str(el.element_info.control_type or "")
     except Exception:
         return ""
+
+
+def invoice_numbers_from_cli():
+    if len(sys.argv) < 2:
+        raise SystemExit("Usage: py inwards.py 4 5 6 7 8 9 10")
+    parts = []
+    for arg in sys.argv[1:]:
+        parts.extend(p.strip() for p in arg.split(",") if p.strip())
+    if not parts:
+        raise SystemExit("Usage: py inwards.py 4 5 6 7 8 9 10")
+    return ",".join(parts)
 
 
 def find_jockey_window(desktop):
@@ -89,6 +100,7 @@ def find_download(window):
 
 
 def main():
+    invoice_numbers = invoice_numbers_from_cli()
     desktop = Desktop(backend="uia")
     jockey = find_jockey_window(desktop)
     if not jockey:
@@ -122,12 +134,12 @@ def main():
     if not edit:
         raise SystemExit("Could not find edit box in PT Files.")
 
-    print("Typing invoice numbers:", INVOICE_NUMBERS)
+    print("Typing invoice numbers:", invoice_numbers)
     edit.click_input()
     try:
-        edit.set_edit_text(INVOICE_NUMBERS)
+        edit.set_edit_text(invoice_numbers)
     except Exception:
-        edit.type_keys(INVOICE_NUMBERS, with_spaces=False)
+        edit.type_keys(invoice_numbers, with_spaces=False)
 
     # download = find_download(pt_window)
     # if not download:
