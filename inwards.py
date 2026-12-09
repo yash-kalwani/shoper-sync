@@ -11,6 +11,9 @@ MENU_ITEM = "jockey customization"
 PTFILES_ITEM = "ptfiles"
 PT_FILES_WINDOW = "pt files"
 SHOPER_DIALOG = "shoper"
+SHOPER_MAIN = "Shoper - (MH - SAINATH ENTERPRISES - MDC)"
+STOCK_MENU = "stock"
+GOODS_INWARDS = "good inwards"
 DOWNLOAD_DIALOG_TIMEOUT = 300
 DOWNLOAD_OK_DELAY = 5
 
@@ -129,6 +132,24 @@ def click_ok(dialog):
     return False
 
 
+def find_shoper_main(desktop):
+    for window in desktop.windows():
+        if norm(label_of(window)) == norm(SHOPER_MAIN):
+            return window
+    return None
+
+
+def find_named_menu_item(root, needle):
+    needle = norm(needle)
+    for el in root.descendants():
+        if "menu" not in control_type_of(el).lower():
+            continue
+        name = norm(label_of(el)).replace("&", "")
+        if name == needle or needle in name:
+            return el
+    return None
+
+
 def main():
     # invoice_numbers = invoice_numbers_from_cli()
     desktop = Desktop(backend="uia")
@@ -187,6 +208,36 @@ def main():
     if not click_ok(dialog):
         raise SystemExit("Could not find OK on the Shoper dialog.")
     print("Clicked OK")
+
+    shoper = find_shoper_main(desktop)
+    if not shoper:
+        raise SystemExit("Could not find Shoper main window.")
+
+    print("Focusing:", label_of(shoper))
+    shoper.set_focus()
+    time.sleep(0.3)
+
+    stock = find_named_menu_item(shoper, STOCK_MENU)
+    if not stock:
+        raise SystemExit("Could not find Stock menu item.")
+
+    print("Clicking Stock")
+    stock.click_input()
+    time.sleep(0.5)
+
+    goods = find_named_menu_item(stock, GOODS_INWARDS)
+    if not goods:
+        goods = find_named_menu_item(stock, "goods inwards")
+    if not goods:
+        goods = find_named_menu_item(shoper, GOODS_INWARDS)
+    if not goods:
+        goods = find_named_menu_item(shoper, "goods inwards")
+    if not goods:
+        raise SystemExit("Could not find Good Inwards menu item.")
+
+    print("Clicking:", label_of(goods))
+    goods.click_input()
+    print("Clicked Good Inwards")
 
 
 if __name__ == "__main__":
