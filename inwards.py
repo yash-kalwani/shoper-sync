@@ -464,7 +464,7 @@ def main():
         raise SystemExit("Could not find Add.")
     print("Clicking Add")
     add.click_input()
-    time.sleep(0.3)
+    time.sleep(1)
 
     combo = find_transaction_type_combo(receipt)
     if not combo:
@@ -475,14 +475,14 @@ def main():
         raise SystemExit("Could not find Open on the Transaction Type ComboBox.")
     print("Clicking Open")
     open_btn.click_input()
-    time.sleep(0.4)
+    time.sleep(1)
 
     purchase = find_purchase_item(combo, receipt, desktop)
     if not purchase:
         raise SystemExit("Could not find Purchase list item.")
     print("Clicking Purchase")
     purchase.click_input()
-    time.sleep(0.3)
+    time.sleep(1)
 
     reason = find_by_automation_id(receipt, REASON_CODE_AUTOMATION_ID)
     if not reason:
