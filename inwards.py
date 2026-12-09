@@ -10,6 +10,9 @@ TARGET = "MainMenu"
 MENU_ITEM = "jockey customization"
 PTFILES_ITEM = "ptfiles"
 PT_FILES_WINDOW = "pt files"
+SHOPER_DIALOG = "shoper"
+DOWNLOAD_DIALOG_TIMEOUT = 300
+DOWNLOAD_OK_DELAY = 5
 
 
 def norm(text):
@@ -99,6 +102,33 @@ def find_download(window):
     return None
 
 
+def find_shoper_dialog(desktop, jockey, timeout=DOWNLOAD_DIALOG_TIMEOUT):
+    end = time.time() + timeout
+    while time.time() < end:
+        try:
+            for child in jockey.descendants(control_type="Window"):
+                if norm(label_of(child)) == SHOPER_DIALOG:
+                    return child
+        except Exception:
+            pass
+        try:
+            for window in desktop.windows():
+                if norm(label_of(window)) == SHOPER_DIALOG:
+                    return window
+        except Exception:
+            pass
+        time.sleep(0.5)
+    return None
+
+
+def click_ok(dialog):
+    for btn in dialog.descendants(control_type="Button"):
+        if norm(label_of(btn)).replace("&", "") == "ok":
+            btn.click_input()
+            return True
+    return False
+
+
 def main():
     # invoice_numbers = invoice_numbers_from_cli()
     desktop = Desktop(backend="uia")
@@ -146,6 +176,17 @@ def main():
         raise SystemExit("Could not find Download button.")
     print("Clicking Download")
     download.click_input()
+
+    print("Waiting for Shoper dialog (timeout 5 min)")
+    dialog = find_shoper_dialog(desktop, jockey)
+    if not dialog:
+        raise SystemExit("Timed out waiting for Shoper dialog.")
+
+    print("Shoper dialog appeared, waiting 5 seconds")
+    time.sleep(DOWNLOAD_OK_DELAY)
+    if not click_ok(dialog):
+        raise SystemExit("Could not find OK on the Shoper dialog.")
+    print("Clicked OK")
 
 
 if __name__ == "__main__":
