@@ -100,7 +100,7 @@ def find_download(window):
 
 
 def main():
-    invoice_numbers = invoice_numbers_from_cli()
+    # invoice_numbers = invoice_numbers_from_cli()
     desktop = Desktop(backend="uia")
     jockey = find_jockey_window(desktop)
     if not jockey:
@@ -130,22 +130,22 @@ def main():
         raise SystemExit("Could not find PT Files window.")
 
     print("Found PT Files window")
-    edit = find_edit(pt_window)
-    if not edit:
-        raise SystemExit("Could not find edit box in PT Files.")
+    # edit = find_edit(pt_window)
+    # if not edit:
+    #     raise SystemExit("Could not find edit box in PT Files.")
+    #
+    # print("Typing invoice numbers:", invoice_numbers)
+    # edit.click_input()
+    # try:
+    #     edit.set_edit_text(invoice_numbers)
+    # except Exception:
+    #     edit.type_keys(invoice_numbers, with_spaces=False)
 
-    print("Typing invoice numbers:", invoice_numbers)
-    edit.click_input()
-    try:
-        edit.set_edit_text(invoice_numbers)
-    except Exception:
-        edit.type_keys(invoice_numbers, with_spaces=False)
-
-    # download = find_download(pt_window)
-    # if not download:
-    #     raise SystemExit("Could not find Download button.")
-    # print("Clicking Download")
-    # download.click_input()
+    download = find_download(pt_window)
+    if not download:
+        raise SystemExit("Could not find Download button.")
+    print("Clicking Download")
+    download.click_input()
 
 
 if __name__ == "__main__":
