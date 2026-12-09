@@ -183,30 +183,6 @@ def find_open_button(combo):
     return None
 
 
-def find_list_item(root, needle):
-    needle = norm(needle)
-    try:
-        items = root.descendants(control_type="ListItem")
-    except Exception:
-        return None
-    for el in items:
-        if needle in norm(label_of(el)):
-            return el
-    return None
-
-
-def find_purchase_item(combo, receipt, desktop):
-    for root in (combo, receipt):
-        item = find_list_item(root, "purchase")
-        if item:
-            return item
-    for window in desktop.windows():
-        item = find_list_item(window, "purchase")
-        if item:
-            return item
-    return None
-
-
 def find_by_automation_id(root, auto_id):
     auto_id = str(auto_id)
     for el in root.descendants():
@@ -463,12 +439,11 @@ def main():
     print("Clicking Open")
     open_btn.click_input()
     time.sleep(0.1)
-
-    purchase = find_purchase_item(combo, receipt, desktop)
-    if not purchase:
-        raise SystemExit("Could not find Purchase list item.")
-    print("Clicking Purchase")
-    purchase.click_input()
+    print("Pressing Down")
+    combo.type_keys("{DOWN}")
+    time.sleep(0.1)
+    combo.type_keys("{ENTER}")
+    print("Pressed Enter")
     time.sleep(0.1)
 
     reason = find_by_automation_id(receipt, REASON_CODE_AUTOMATION_ID)
