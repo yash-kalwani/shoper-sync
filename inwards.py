@@ -18,6 +18,8 @@ DOWNLOAD_DIALOG_TIMEOUT = 300
 DOWNLOAD_OK_DELAY = 5
 GOODS_RECEIPT = "goods receipt"
 TRANSACTION_TYPE_AUTOMATION_ID = "3"
+REASON_CODE_AUTOMATION_ID = "8"
+BROWSE_WINDOW = "browse"
 
 
 def norm(text):
@@ -176,6 +178,48 @@ def find_open_button(combo):
     return None
 
 
+def find_list_item(root, needle):
+    needle = norm(needle)
+    try:
+        items = root.descendants(control_type="ListItem")
+    except Exception:
+        return None
+    for el in items:
+        if needle in norm(label_of(el)):
+            return el
+    return None
+
+
+def find_purchase_item(combo, receipt, desktop):
+    for root in (combo, receipt):
+        item = find_list_item(root, "purchase")
+        if item:
+            return item
+    for window in desktop.windows():
+        item = find_list_item(window, "purchase")
+        if item:
+            return item
+    return None
+
+
+def find_by_automation_id(root, auto_id):
+    auto_id = str(auto_id)
+    for el in root.descendants():
+        if automation_id_of(el) == auto_id:
+            return el
+    return None
+
+
+def find_browse_window(desktop, timeout=15):
+    end = time.time() + timeout
+    while time.time() < end:
+        for window in desktop.windows():
+            if norm(label_of(window)) == BROWSE_WINDOW:
+                return window
+        time.sleep(0.3)
+    return None
+
+
 def find_named_menu_item(root, needle):
     needle = norm(needle)
     for el in root.descendants():
@@ -310,7 +354,34 @@ def main():
         raise SystemExit("Could not find Open on the Transaction Type ComboBox.")
     print("Clicking Open")
     open_btn.click_input()
-    print("Clicked Open")
+    time.sleep(0.4)
+
+    purchase = find_purchase_item(combo, receipt, desktop)
+    if not purchase:
+        raise SystemExit("Could not find Purchase list item.")
+    print("Clicking Purchase")
+    purchase.click_input()
+    time.sleep(0.3)
+
+    reason = find_by_automation_id(receipt, REASON_CODE_AUTOMATION_ID)
+    if not reason:
+        raise SystemExit("Could not find control AutomationId 8.")
+    print("Clicking AutomationId 8")
+    reason.click_input()
+    time.sleep(0.2)
+    reason.type_keys("{F2}")
+    print("Pressed F2")
+
+    browse = find_browse_window(desktop)
+    if not browse:
+        raise SystemExit("Could not find Browse window.")
+    print("Found Browse")
+    browse.set_focus()
+    time.sleep(0.2)
+    browse.type_keys("{DOWN}")
+    time.sleep(0.2)
+    browse.type_keys("{ENTER}")
+    print("Selected Browse item")
 
 
 if __name__ == "__main__":
