@@ -427,9 +427,17 @@ def main():
     goods.click_input()
     print("Clicked Good Inwards")
 
-    receipt = find_goods_receipt(desktop)
+    print("Waiting for Goods Receipt (timeout 5 min, check every 5s)")
+    receipt = find_named_window(
+        desktop,
+        shoper,
+        GOODS_RECEIPT,
+        timeout=BROWSE_TIMEOUT,
+        poll=BROWSE_POLL,
+        log_checks=True,
+    )
     if not receipt:
-        raise SystemExit("Could not find Goods Receipt window.")
+        raise SystemExit("Timed out waiting for Goods Receipt.")
 
     print("Focusing:", label_of(receipt))
     receipt.set_focus()
