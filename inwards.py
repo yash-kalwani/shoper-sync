@@ -54,21 +54,27 @@ def find_jockey_menu_item(window):
 
 def main():
     desktop = Desktop(backend="uia")
-    jockey = find_jockey_window(desktop)
-    if not jockey:
-        raise SystemExit("Could not find Jockey customizations window.")
+    print("Top-level windows:")
+    for window in desktop.windows():
+        name = label_of(window)
+        if name:
+            print(" -", repr(name), "|", control_type_of(window))
 
-    print("Focusing:", label_of(jockey))
-    jockey.set_focus()
-    time.sleep(0.3)
-
-    item = find_jockey_menu_item(jockey)
-    if not item:
-        raise SystemExit("Could not find Jockey customization menu item.")
-
-    print("Clicking:", label_of(item), "|", control_type_of(item))
-    item.click_input()
-    print("Clicked Jockey customization")
+    # jockey = find_jockey_window(desktop)
+    # if not jockey:
+    #     raise SystemExit("Could not find Jockey customizations window.")
+    #
+    # print("Focusing:", label_of(jockey))
+    # jockey.set_focus()
+    # time.sleep(0.3)
+    #
+    # item = find_jockey_menu_item(jockey)
+    # if not item:
+    #     raise SystemExit("Could not find Jockey customization menu item.")
+    #
+    # print("Clicking:", label_of(item), "|", control_type_of(item))
+    # item.click_input()
+    # print("Clicked Jockey customization")
 
 
 if __name__ == "__main__":
