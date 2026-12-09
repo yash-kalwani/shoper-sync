@@ -331,7 +331,6 @@ def find_named_menu_item(root, needle):
 def main():
     desktop = Desktop(backend="uia")
 
-    invoice_numbers = invoice_numbers_from_cli()
     jockey = find_jockey_window(desktop)
     if not jockey:
         raise SystemExit("Could not find Jockey MainMenu window.")
@@ -360,16 +359,6 @@ def main():
         raise SystemExit("Could not find PT Files window.")
 
     print("Found PT Files window")
-    edit = find_edit(pt_window)
-    if not edit:
-        raise SystemExit("Could not find edit box in PT Files.")
-
-    print("Typing invoice numbers:", invoice_numbers)
-    edit.click_input()
-    try:
-        edit.set_edit_text(invoice_numbers)
-    except Exception:
-        edit.type_keys(invoice_numbers, with_spaces=False)
 
     download = find_download(pt_window)
     if not download:
