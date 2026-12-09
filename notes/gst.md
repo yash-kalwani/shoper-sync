@@ -1,0 +1,1 @@
+- When a sales entry is made in tally the address and gst number is not added properly, this woman sat down and was editing indv ones one by one so that gst data is present in all
