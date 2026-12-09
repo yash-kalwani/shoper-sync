@@ -16,6 +16,8 @@ STOCK_MENU = "stock"
 GOODS_INWARDS = "good inwards"
 DOWNLOAD_DIALOG_TIMEOUT = 300
 DOWNLOAD_OK_DELAY = 5
+GOODS_RECEIPT = "goods receipt"
+TRANSACTION_TYPE_AUTOMATION_ID = "3"
 
 
 def norm(text):
@@ -139,6 +141,41 @@ def find_shoper_main(desktop):
     return None
 
 
+def automation_id_of(el):
+    try:
+        return str(el.element_info.automation_id or "")
+    except Exception:
+        return ""
+
+
+def find_goods_receipt(desktop):
+    for window in desktop.windows():
+        if GOODS_RECEIPT in norm(label_of(window)):
+            return window
+    return None
+
+
+def find_add(window):
+    for el in window.descendants():
+        if norm(label_of(el)) == "add":
+            return el
+    return None
+
+
+def find_transaction_type_combo(window):
+    for el in window.descendants(control_type="ComboBox"):
+        if automation_id_of(el) == TRANSACTION_TYPE_AUTOMATION_ID:
+            return el
+    return None
+
+
+def find_open_button(combo):
+    for el in combo.descendants(control_type="Button"):
+        if norm(label_of(el)) == "open":
+            return el
+    return None
+
+
 def find_named_menu_item(root, needle):
     needle = norm(needle)
     for el in root.descendants():
@@ -151,36 +188,37 @@ def find_named_menu_item(root, needle):
 
 
 def main():
-    # invoice_numbers = invoice_numbers_from_cli()
     desktop = Desktop(backend="uia")
-    jockey = find_jockey_window(desktop)
-    if not jockey:
-        raise SystemExit("Could not find Jockey MainMenu window.")
 
-    print("Focusing:", label_of(jockey))
-    jockey.set_focus()
-    time.sleep(0.3)
-
-    item = find_jockey_menu_item(jockey)
-    if not item:
-        raise SystemExit("Could not find Jockey customization menu item.")
-
-    print("Clicking:", label_of(item))
-    item.click_input()
-    time.sleep(0.5)
-
-    ptfiles = find_ptfiles_item(item)
-    if not ptfiles:
-        raise SystemExit("Could not find PTFILES menu item.")
-
-    print("Clicking:", label_of(ptfiles))
-    ptfiles.click_input()
-
-    pt_window = find_pt_files_window(jockey)
-    if not pt_window:
-        raise SystemExit("Could not find PT Files window.")
-
-    print("Found PT Files window")
+    # invoice_numbers = invoice_numbers_from_cli()
+    # jockey = find_jockey_window(desktop)
+    # if not jockey:
+    #     raise SystemExit("Could not find Jockey MainMenu window.")
+    #
+    # print("Focusing:", label_of(jockey))
+    # jockey.set_focus()
+    # time.sleep(0.3)
+    #
+    # item = find_jockey_menu_item(jockey)
+    # if not item:
+    #     raise SystemExit("Could not find Jockey customization menu item.")
+    #
+    # print("Clicking:", label_of(item))
+    # item.click_input()
+    # time.sleep(0.5)
+    #
+    # ptfiles = find_ptfiles_item(item)
+    # if not ptfiles:
+    #     raise SystemExit("Could not find PTFILES menu item.")
+    #
+    # print("Clicking:", label_of(ptfiles))
+    # ptfiles.click_input()
+    #
+    # pt_window = find_pt_files_window(jockey)
+    # if not pt_window:
+    #     raise SystemExit("Could not find PT Files window.")
+    #
+    # print("Found PT Files window")
     # edit = find_edit(pt_window)
     # if not edit:
     #     raise SystemExit("Could not find edit box in PT Files.")
@@ -191,62 +229,88 @@ def main():
     #     edit.set_edit_text(invoice_numbers)
     # except Exception:
     #     edit.type_keys(invoice_numbers, with_spaces=False)
+    #
+    # download = find_download(pt_window)
+    # if not download:
+    #     raise SystemExit("Could not find Download button.")
+    # print("Clicking Download")
+    # download.click_input()
+    #
+    # print("Waiting for Shoper dialog (timeout 5 min)")
+    # dialog = find_shoper_dialog(desktop, jockey)
+    # if not dialog:
+    #     raise SystemExit("Timed out waiting for Shoper dialog.")
+    #
+    # print("Shoper dialog appeared, waiting 5 seconds")
+    # time.sleep(DOWNLOAD_OK_DELAY)
+    # if not click_ok(dialog):
+    #     raise SystemExit("Could not find OK on the Shoper dialog.")
+    # print("Clicked OK")
+    #
+    # print("Closing PT Files")
+    # try:
+    #     pt_window.close()
+    # except Exception:
+    #     still_open = find_pt_files_window(jockey, timeout=3)
+    #     if still_open:
+    #         still_open.close()
+    # time.sleep(0.5)
+    #
+    # shoper = find_shoper_main(desktop)
+    # if not shoper:
+    #     raise SystemExit("Could not find Shoper main window.")
+    #
+    # print("Focusing:", label_of(shoper))
+    # shoper.set_focus()
+    # time.sleep(0.3)
+    #
+    # stock = find_named_menu_item(shoper, STOCK_MENU)
+    # if not stock:
+    #     raise SystemExit("Could not find Stock menu item.")
+    #
+    # print("Clicking Stock")
+    # stock.click_input()
+    # time.sleep(0.5)
+    #
+    # goods = find_named_menu_item(stock, GOODS_INWARDS)
+    # if not goods:
+    #     goods = find_named_menu_item(stock, "goods inwards")
+    # if not goods:
+    #     goods = find_named_menu_item(shoper, GOODS_INWARDS)
+    # if not goods:
+    #     goods = find_named_menu_item(shoper, "goods inwards")
+    # if not goods:
+    #     raise SystemExit("Could not find Good Inwards menu item.")
+    #
+    # print("Clicking:", label_of(goods))
+    # goods.click_input()
+    # print("Clicked Good Inwards")
 
-    download = find_download(pt_window)
-    if not download:
-        raise SystemExit("Could not find Download button.")
-    print("Clicking Download")
-    download.click_input()
+    receipt = find_goods_receipt(desktop)
+    if not receipt:
+        raise SystemExit("Could not find Goods Receipt window.")
 
-    print("Waiting for Shoper dialog (timeout 5 min)")
-    dialog = find_shoper_dialog(desktop, jockey)
-    if not dialog:
-        raise SystemExit("Timed out waiting for Shoper dialog.")
-
-    print("Shoper dialog appeared, waiting 5 seconds")
-    time.sleep(DOWNLOAD_OK_DELAY)
-    if not click_ok(dialog):
-        raise SystemExit("Could not find OK on the Shoper dialog.")
-    print("Clicked OK")
-
-    print("Closing PT Files")
-    try:
-        pt_window.close()
-    except Exception:
-        still_open = find_pt_files_window(jockey, timeout=3)
-        if still_open:
-            still_open.close()
-    time.sleep(0.5)
-
-    shoper = find_shoper_main(desktop)
-    if not shoper:
-        raise SystemExit("Could not find Shoper main window.")
-
-    print("Focusing:", label_of(shoper))
-    shoper.set_focus()
+    print("Focusing:", label_of(receipt))
+    receipt.set_focus()
     time.sleep(0.3)
 
-    stock = find_named_menu_item(shoper, STOCK_MENU)
-    if not stock:
-        raise SystemExit("Could not find Stock menu item.")
+    add = find_add(receipt)
+    if not add:
+        raise SystemExit("Could not find Add.")
+    print("Clicking Add")
+    add.click_input()
+    time.sleep(0.3)
 
-    print("Clicking Stock")
-    stock.click_input()
-    time.sleep(0.5)
+    combo = find_transaction_type_combo(receipt)
+    if not combo:
+        raise SystemExit("Could not find Transaction Type ComboBox (AutomationId 3).")
 
-    goods = find_named_menu_item(stock, GOODS_INWARDS)
-    if not goods:
-        goods = find_named_menu_item(stock, "goods inwards")
-    if not goods:
-        goods = find_named_menu_item(shoper, GOODS_INWARDS)
-    if not goods:
-        goods = find_named_menu_item(shoper, "goods inwards")
-    if not goods:
-        raise SystemExit("Could not find Good Inwards menu item.")
-
-    print("Clicking:", label_of(goods))
-    goods.click_input()
-    print("Clicked Good Inwards")
+    open_btn = find_open_button(combo)
+    if not open_btn:
+        raise SystemExit("Could not find Open on the Transaction Type ComboBox.")
+    print("Clicking Open")
+    open_btn.click_input()
+    print("Clicked Open")
 
 
 if __name__ == "__main__":
