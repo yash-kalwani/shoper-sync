@@ -209,35 +209,50 @@ def main():
         raise SystemExit("Could not find OK on the Shoper dialog.")
     print("Clicked OK")
 
-    shoper = find_shoper_main(desktop)
-    if not shoper:
-        raise SystemExit("Could not find Shoper main window.")
-
-    print("Focusing:", label_of(shoper))
-    shoper.set_focus()
-    time.sleep(0.3)
-
-    stock = find_named_menu_item(shoper, STOCK_MENU)
-    if not stock:
-        raise SystemExit("Could not find Stock menu item.")
-
-    print("Clicking Stock")
-    stock.click_input()
+    print("Closing PT Files")
+    try:
+        pt_window.close()
+    except Exception:
+        still_open = find_pt_files_window(jockey, timeout=3)
+        if still_open:
+            still_open.close()
     time.sleep(0.5)
 
-    goods = find_named_menu_item(stock, GOODS_INWARDS)
-    if not goods:
-        goods = find_named_menu_item(stock, "goods inwards")
-    if not goods:
-        goods = find_named_menu_item(shoper, GOODS_INWARDS)
-    if not goods:
-        goods = find_named_menu_item(shoper, "goods inwards")
-    if not goods:
-        raise SystemExit("Could not find Good Inwards menu item.")
+    print("Top-level windows:")
+    for window in desktop.windows():
+        name = label_of(window)
+        if name:
+            print(" -", repr(name), "|", control_type_of(window))
 
-    print("Clicking:", label_of(goods))
-    goods.click_input()
-    print("Clicked Good Inwards")
+    # shoper = find_shoper_main(desktop)
+    # if not shoper:
+    #     raise SystemExit("Could not find Shoper main window.")
+    #
+    # print("Focusing:", label_of(shoper))
+    # shoper.set_focus()
+    # time.sleep(0.3)
+    #
+    # stock = find_named_menu_item(shoper, STOCK_MENU)
+    # if not stock:
+    #     raise SystemExit("Could not find Stock menu item.")
+    #
+    # print("Clicking Stock")
+    # stock.click_input()
+    # time.sleep(0.5)
+    #
+    # goods = find_named_menu_item(stock, GOODS_INWARDS)
+    # if not goods:
+    #     goods = find_named_menu_item(stock, "goods inwards")
+    # if not goods:
+    #     goods = find_named_menu_item(shoper, GOODS_INWARDS)
+    # if not goods:
+    #     goods = find_named_menu_item(shoper, "goods inwards")
+    # if not goods:
+    #     raise SystemExit("Could not find Good Inwards menu item.")
+    #
+    # print("Clicking:", label_of(goods))
+    # goods.click_input()
+    # print("Clicked Good Inwards")
 
 
 if __name__ == "__main__":
