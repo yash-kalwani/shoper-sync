@@ -22,9 +22,9 @@ FIELD_4_AUTOMATION_ID = "4"
 FIELD_5_AUTOMATION_ID = "5"
 REASON_CODE_AUTOMATION_ID = "8"
 BROWSE_WINDOW = "browse"
-REF_DC_BROWSE = "ref./ dc no browse"
-REF_DC_BROWSE_TIMEOUT = 300
-REF_DC_BROWSE_POLL = 5
+SEARCH_RESULT = "search result"
+BROWSE_TIMEOUT = 300
+BROWSE_POLL = 5
 
 
 def norm(text):
@@ -307,6 +307,18 @@ def find_named_window(desktop, receipt, needle, timeout=15, poll=0.3, log_checks
     return None
 
 
+def find_named_group(root, needle):
+    needle = norm(needle)
+    try:
+        groups = root.descendants(control_type="Group")
+    except Exception:
+        return None
+    for el in groups:
+        if needle in norm(label_of(el)):
+            return el
+    return None
+
+
 def print_visible_windows(desktop, receipt):
     print("Top-level windows:")
     for window in desktop.windows():
@@ -509,18 +521,34 @@ def main():
     field5.type_keys("{F2}")
     print("Pressed F2 on AutomationId 5")
 
-    print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
-    ref_browse = find_named_window(
+    print("Waiting for Browse (timeout 5 min, check every 5s)")
+    browse = find_named_window(
         desktop,
         receipt,
-        REF_DC_BROWSE,
-        timeout=REF_DC_BROWSE_TIMEOUT,
-        poll=REF_DC_BROWSE_POLL,
+        BROWSE_WINDOW,
+        timeout=BROWSE_TIMEOUT,
+        poll=BROWSE_POLL,
         log_checks=True,
     )
-    if not ref_browse:
-        raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
-    print("Found Ref./ DC No Browse")
+    if not browse:
+        raise SystemExit("Timed out waiting for Browse.")
+    print("Found Browse")
+
+    search = find_named_group(browse, SEARCH_RESULT)
+    if not search:
+        search = find_named_group(receipt, SEARCH_RESULT)
+    if not search:
+        raise SystemExit("Could not find Search Result group.")
+    print("Focusing Search Result")
+    if not focus_element(search):
+        raise SystemExit("Could not focus Search Result.")
+    time.sleep(0.2)
+    search.type_keys("{DOWN}")
+    time.sleep(0.2)
+    search.type_keys("{DOWN}")
+    time.sleep(0.2)
+    search.type_keys("{ENTER}")
+    print("Selected Search Result item")
 
 
 if __name__ == "__main__":
