@@ -1,5 +1,5 @@
 """
-Jockey customizations: focus MainMenu, click the Jockey customization menu.
+Jockey customizations: open PT Files and type invoice numbers.
 """
 import time
 
@@ -7,6 +7,9 @@ from pywinauto import Desktop
 
 TARGET = "MainMenu"
 MENU_ITEM = "jockey customization"
+PTFILES_ITEM = "ptfiles"
+PT_FILES_WINDOW = "pt files"
+INVOICE_NUMBERS = "4,5,6,7,8,9,10"
 
 
 def norm(text):
@@ -52,6 +55,39 @@ def find_jockey_menu_item(window):
     return None
 
 
+def find_ptfiles_item(menu):
+    for el in menu.descendants():
+        if norm(label_of(el)) == PTFILES_ITEM:
+            return el
+    return None
+
+
+def find_pt_files_window(jockey, timeout=10):
+    end = time.time() + timeout
+    while time.time() < end:
+        try:
+            for child in jockey.descendants(control_type="Window"):
+                if PT_FILES_WINDOW in norm(label_of(child)):
+                    return child
+        except Exception:
+            pass
+        time.sleep(0.3)
+    return None
+
+
+def find_edit(window):
+    for el in window.descendants(control_type="Edit"):
+        return el
+    return None
+
+
+def find_download(window):
+    for el in window.descendants(control_type="Button"):
+        if norm(label_of(el)) == "download":
+            return el
+    return None
+
+
 def main():
     desktop = Desktop(backend="uia")
     jockey = find_jockey_window(desktop)
@@ -66,30 +102,38 @@ def main():
     if not item:
         raise SystemExit("Could not find Jockey customization menu item.")
 
-    print("Clicking:", label_of(item), "|", control_type_of(item))
+    print("Clicking:", label_of(item))
     item.click_input()
     time.sleep(0.5)
 
-    print("Dropdown menu items:")
-    found = False
-    for el in item.descendants():
-        name = label_of(el)
-        ctype = control_type_of(el)
-        if not name:
-            continue
-        found = True
-        print(" -", repr(name), "|", ctype)
+    ptfiles = find_ptfiles_item(item)
+    if not ptfiles:
+        raise SystemExit("Could not find PTFILES menu item.")
 
-    if not found:
-        print(" - (none under the menu item)")
-        print("Menu items inside MainMenu:")
-        for el in jockey.descendants():
-            if "menu" not in control_type_of(el).lower():
-                continue
-            name = label_of(el)
-            if not name:
-                continue
-            print(" -", repr(name), "|", control_type_of(el))
+    print("Clicking:", label_of(ptfiles))
+    ptfiles.click_input()
+
+    pt_window = find_pt_files_window(jockey)
+    if not pt_window:
+        raise SystemExit("Could not find PT Files window.")
+
+    print("Found PT Files window")
+    edit = find_edit(pt_window)
+    if not edit:
+        raise SystemExit("Could not find edit box in PT Files.")
+
+    print("Typing invoice numbers:", INVOICE_NUMBERS)
+    edit.click_input()
+    try:
+        edit.set_edit_text(INVOICE_NUMBERS)
+    except Exception:
+        edit.type_keys(INVOICE_NUMBERS, with_spaces=False)
+
+    # download = find_download(pt_window)
+    # if not download:
+    #     raise SystemExit("Could not find Download button.")
+    # print("Clicking Download")
+    # download.click_input()
 
 
 if __name__ == "__main__":
