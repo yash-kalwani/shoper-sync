@@ -26,6 +26,8 @@ FIELD_5_AUTOMATION_ID = "5"
 REASON_CODE_AUTOMATION_ID = "8"  # Reason code — last focused AutomationId before we stop
 DC_INV_TOTAL_AUTOMATION_ID = "60"  # DC/Inv total, Edit (50004), no name
 GOODS_RECEIPT_OK_AUTOMATION_ID = "38"  # OK button on Goods Receipt
+THUNDER_FORM_CLASS = "ThunderRT6FormDC"
+CHILD_OK_AUTOMATION_ID = "21"  # OK on unnamed ThunderRT6FormDC child of Goods Receipt
 BROWSE_WINDOW = "browse"
 REF_DC_BROWSE = "ref./ dc no browse"
 BROWSE_TIMEOUT = 300
@@ -52,6 +54,13 @@ def label_of(el):
 def control_type_of(el):
     try:
         return str(el.element_info.control_type or "")
+    except Exception:
+        return ""
+
+
+def class_name_of(el):
+    try:
+        return str(el.element_info.class_name or "")
     except Exception:
         return ""
 
@@ -224,6 +233,26 @@ def find_by_automation_id(root, auto_id):
         if automation_id_of(el) == auto_id:
             return el
     return None
+
+
+def find_thunder_child_ok(receipt, timeout=BROWSE_TIMEOUT, poll=BROWSE_POLL):
+    end = time.time() + timeout
+    while time.time() < end:
+        print("Checking for ThunderRT6FormDC child with OK (AutomationId 21)")
+        try:
+            for child in receipt.descendants(control_type="Window"):
+                if class_name_of(child) != THUNDER_FORM_CLASS:
+                    continue
+                ok_btn = find_by_automation_id(child, CHILD_OK_AUTOMATION_ID)
+                if ok_btn:
+                    return child, ok_btn
+        except Exception:
+            pass
+        remaining = end - time.time()
+        if remaining <= 0:
+            break
+        time.sleep(min(poll, remaining))
+    return None, None
 
 
 def edit_text_of(el):
@@ -775,6 +804,14 @@ def main():
     print("Clicking Goods Receipt OK")
     ok_btn.click_input()
     print("Clicked Goods Receipt OK")
+
+    print("Waiting for unnamed ThunderRT6FormDC child (timeout 5 min, check every 5s)")
+    _dialog, child_ok = find_thunder_child_ok(receipt)
+    if not child_ok:
+        raise SystemExit("Timed out waiting for ThunderRT6FormDC OK (AutomationId 21).")
+    print("Clicking child OK (AutomationId 21)")
+    child_ok.click_input()
+    print("Clicked child OK")
     return
 
 
