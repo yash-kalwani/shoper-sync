@@ -185,6 +185,43 @@ def click_ok(dialog):
     return False
 
 
+def find_button(root, needle):
+    needle = norm(needle).replace("&", "")
+    for btn in root.descendants(control_type="Button"):
+        if norm(label_of(btn)).replace("&", "") == needle:
+            return btn
+    return None
+
+
+def find_goods_inwards_yes_no(desktop, receipt, timeout=BROWSE_TIMEOUT, poll=BROWSE_POLL):
+    end = time.time() + timeout
+    while time.time() < end:
+        print("Checking for Goods Inwards Yes/No")
+        candidates = []
+        try:
+            for window in desktop.windows():
+                if GOODS_INWARDS_WINDOW in norm(label_of(window)):
+                    candidates.append(window)
+        except Exception:
+            pass
+        try:
+            for child in receipt.descendants(control_type="Window"):
+                if GOODS_INWARDS_WINDOW in norm(label_of(child)):
+                    candidates.append(child)
+        except Exception:
+            pass
+        for win in candidates:
+            yes_btn = find_button(win, "yes")
+            no_btn = find_button(win, "no")
+            if yes_btn and no_btn:
+                return win, no_btn
+        remaining = end - time.time()
+        if remaining <= 0:
+            break
+        time.sleep(min(poll, remaining))
+    return None, None
+
+
 def find_shoper_main(desktop):
     for window in desktop.windows():
         if norm(label_of(window)) == norm(SHOPER_MAIN):
@@ -812,6 +849,14 @@ def main():
     print("Clicking child OK (AutomationId 21)")
     # child_ok.click_input()
     print("Clicked child OK")
+
+    print("Waiting for Goods Inwards Yes/No (timeout 5 min, check every 5s)")
+    _yes_no, no_btn = find_goods_inwards_yes_no(desktop, receipt)
+    if not no_btn:
+        raise SystemExit("Timed out waiting for Goods Inwards Yes/No.")
+    print("Clicking No")
+    no_btn.click_input()
+    print("Clicked No")
     return
 
 
