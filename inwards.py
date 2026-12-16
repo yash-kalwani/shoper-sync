@@ -561,16 +561,16 @@ def main():
     browse.type_keys("{ENTER}")
     print("Selected Browse item")
 
-    # AutomationId 4 is Supplier ID — focus and F2 (commented for now)
-    # field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
-    # if not field4:
-    #     raise SystemExit("Could not find control AutomationId 4.")
-    # print("Focusing AutomationId 4 (Supplier ID)")
-    # field4.click_input()
-    # time.sleep(0.2)
-    # field4.type_keys("{F2}")
-    # print("Pressed F2 on Supplier ID")
-    print("Stopped after reason code Browse")
+    # AutomationId 4 is Supplier ID — focus and F2
+    field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
+    if not field4:
+        raise SystemExit("Could not find control AutomationId 4.")
+    print("Focusing AutomationId 4 (Supplier ID)")
+    field4.click_input()
+    time.sleep(0.2)
+    field4.type_keys("{F2}")
+    print("Pressed F2 on Supplier ID")
+    print("Stopped after Supplier ID F2")
     return
 
     # field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
