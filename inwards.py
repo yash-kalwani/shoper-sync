@@ -14,6 +14,7 @@ SHOPER_DIALOG = "shoper"
 SHOPER_MAIN = "Shoper -  (MH-SAINATH ENTERPRISES - MDC)"
 STOCK_MENU = "stock"
 GOODS_INWARDS = "good inwards"
+CUSTOMIZATION_MENU = "customization"
 DOWNLOAD_DIALOG_TIMEOUT = 300
 DOWNLOAD_OK_DELAY = 5
 GOODS_RECEIPT = "goods receipt"
@@ -66,6 +67,16 @@ def find_jockey_window(desktop):
     for window in desktop.windows():
         if norm(label_of(window)) == norm(TARGET):
             return window
+    return None
+
+
+def wait_for_jockey_window(desktop, timeout=15):
+    end = time.time() + timeout
+    while time.time() < end:
+        jockey = find_jockey_window(desktop)
+        if jockey:
+            return jockey
+        time.sleep(0.3)
     return None
 
 
@@ -317,24 +328,70 @@ def print_visible_windows(desktop, receipt):
         print(" - could not list:", exc)
 
 
-def find_named_menu_item(root, needle):
+def find_named_menu_item(root, needle, exact=False):
     needle = norm(needle)
+    contains = None
     for el in root.descendants():
         if "menu" not in control_type_of(el).lower():
             continue
         name = norm(label_of(el)).replace("&", "")
-        if name == needle or needle in name:
+        if name == needle:
             return el
-    return None
+        if not exact and contains is None and needle in name:
+            contains = el
+    return contains
+
+
+def open_jockey_from_shoper(desktop, shoper):
+    print("Focusing:", label_of(shoper))
+    shoper.set_focus()
+    time.sleep(0.3)
+
+    custom = find_named_menu_item(shoper, CUSTOMIZATION_MENU, exact=True)
+    if not custom:
+        custom = find_named_menu_item(shoper, "customizations", exact=True)
+    if not custom:
+        raise SystemExit("Could not find Customization menu item.")
+
+    print("Clicking Customization")
+    custom.click_input()
+    time.sleep(0.5)
+
+    jockey_item = find_named_menu_item(custom, MENU_ITEM)
+    if not jockey_item:
+        jockey_item = find_named_menu_item(shoper, MENU_ITEM)
+    if not jockey_item:
+        raise SystemExit("Could not find Jockey Customization menu item.")
+
+    print("Clicking:", label_of(jockey_item))
+    jockey_item.click_input()
+
+    jockey = wait_for_jockey_window(desktop)
+    if not jockey:
+        raise SystemExit("Timed out waiting for Jockey MainMenu window.")
+    return jockey
+
+
+def ensure_jockey_window(desktop):
+    jockey = find_jockey_window(desktop)
+    if jockey:
+        print("Found Jockey window:", label_of(jockey))
+        return jockey
+
+    print("Jockey window not found, looking for Shoper")
+    shoper = find_shoper_main(desktop)
+    if not shoper:
+        raise SystemExit("Could not find Jockey MainMenu or Shoper window.")
+
+    print("Found Shoper, opening Jockey Customization")
+    return open_jockey_from_shoper(desktop, shoper)
 
 
 def main():
     desktop = Desktop(backend="uia")
 
     invoice_numbers = invoice_numbers_from_cli()
-    jockey = find_jockey_window(desktop)
-    if not jockey:
-        raise SystemExit("Could not find Jockey MainMenu window.")
+    jockey = ensure_jockey_window(desktop)
 
     print("Focusing:", label_of(jockey))
     jockey.set_focus()
