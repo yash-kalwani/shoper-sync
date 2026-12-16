@@ -518,27 +518,27 @@ def main():
     shoper.set_focus()
     time.sleep(0.3)
 
-    stock = find_named_menu_item(shoper, STOCK_MENU)
-    if not stock:
-        raise SystemExit("Could not find Stock menu item.")
-
-    print("Clicking Stock")
-    stock.click_input()
-    time.sleep(0.5)
-
-    goods = find_named_menu_item(stock, GOODS_INWARDS)
-    if not goods:
-        goods = find_named_menu_item(stock, "goods inwards")
-    if not goods:
-        goods = find_named_menu_item(shoper, GOODS_INWARDS)
-    if not goods:
-        goods = find_named_menu_item(shoper, "goods inwards")
-    if not goods:
-        raise SystemExit("Could not find Good Inwards menu item.")
-
-    print("Clicking:", label_of(goods))
-    goods.click_input()
-    print("Clicked Good Inwards")
+    # stock = find_named_menu_item(shoper, STOCK_MENU)
+    # if not stock:
+    #     raise SystemExit("Could not find Stock menu item.")
+    #
+    # print("Clicking Stock")
+    # stock.click_input()
+    # time.sleep(0.5)
+    #
+    # goods = find_named_menu_item(stock, GOODS_INWARDS)
+    # if not goods:
+    #     goods = find_named_menu_item(stock, "goods inwards")
+    # if not goods:
+    #     goods = find_named_menu_item(shoper, GOODS_INWARDS)
+    # if not goods:
+    #     goods = find_named_menu_item(shoper, "goods inwards")
+    # if not goods:
+    #     raise SystemExit("Could not find Good Inwards menu item.")
+    #
+    # print("Clicking:", label_of(goods))
+    # goods.click_input()
+    # print("Clicked Good Inwards")
 
     print("Waiting for Goods Receipt (timeout 5 min, check every 5s)")
     receipt = find_named_window(
@@ -556,158 +556,158 @@ def main():
     receipt.set_focus()
     time.sleep(0.3)
 
-    add = find_add(receipt)
-    if not add:
-        raise SystemExit("Could not find Add.")
-    print("Clicking Add")
-    add.click_input()
-    time.sleep(0.1)
-
-    # Step 1: Transaction type
-    combo = find_transaction_type_combo(receipt)
-    if not combo:
-        raise SystemExit("Could not find Transaction Type ComboBox (AutomationId 3).")
-
-    open_btn = find_open_button(combo)
-    if not open_btn:
-        raise SystemExit("Could not find Open on the Transaction Type ComboBox.")
-    print("Clicking dropdown of Transaction Type")
-    open_btn.click_input()
-    time.sleep(0.1)
-    print("Pressing Down")
-    combo.type_keys("{DOWN}")
-    time.sleep(0.1)
-    combo.type_keys("{ENTER}")
-    print("Pressed Enter")
-    time.sleep(0.1)
-
-    # Step 2: Reason code
-    # Last focused AutomationId is 8 = Reason code
-    reason = find_by_automation_id(receipt, REASON_CODE_AUTOMATION_ID)
-    if not reason:
-        raise SystemExit("Could not find control AutomationId 8.")
-    print("Clicking AutomationId 8 (Reason code)")
-    reason.click_input()
-    time.sleep(0.2)
-    reason.type_keys("{F2}")
-    print("Pressed F2")
-
-    print("Waiting for Browse (timeout 5 min, check every 5s)")
-    browse = find_named_window(
-        desktop,
-        receipt,
-        BROWSE_WINDOW,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not browse:
-        raise SystemExit("Timed out waiting for Browse.")
-    print("Focusing Browse")
-    if not focus_element(browse):
-        raise SystemExit("Could not focus Browse.")
-    time.sleep(0.2)
-    browse.type_keys("{DOWN}")
-    time.sleep(0.2)
-    browse.type_keys("{ENTER}")
-    print("Selected Browse item")
-
-    # Step 3: Supplier ID
-    # AutomationId 4 is Supplier ID — focus and F2
-    field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
-    if not field4:
-        raise SystemExit("Could not find control AutomationId 4.")
-    print("Focusing AutomationId 4 (Supplier ID)")
-    field4.click_input()
-    time.sleep(0.2)
-    field4.type_keys("{F2}")
-    print("Pressed F2 on Supplier ID")
-
-    print("Waiting for Supplier Browse (timeout 5 min, check every 5s)")
-    supplier_browse = find_named_window(
-        desktop,
-        receipt,
-        BROWSE_WINDOW,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not supplier_browse:
-        raise SystemExit("Timed out waiting for Supplier Browse.")
-    print("Focusing Supplier Browse")
-    if not focus_element(supplier_browse):
-        raise SystemExit("Could not focus Supplier Browse.")
-    time.sleep(0.2)
-    # k = Enter only (no extra Downs). c = Down twice then Enter.
-    if supplier_choice == "c":
-        supplier_browse.type_keys("{DOWN}")
-        time.sleep(0.2)
-        supplier_browse.type_keys("{DOWN}")
-        time.sleep(0.2)
-    supplier_browse.type_keys("{ENTER}")
-    print("Selected Supplier Browse item")
-
-    # Step 4: Ref / DC No
-    field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
-    if not field5:
-        raise SystemExit("Could not find control AutomationId 5.")
-    print("Focusing AutomationId 5")
-    field5.click_input()
-    print("Pressing F2 on AutomationId 5 (this step takes time)")
-    field5.type_keys("{F2}")
-
-    print("Waiting for Ref./ DC No Browse (timeout 7 min, check every 5s)")
-    ref_browse = find_named_window(
-        desktop,
-        receipt,
-        REF_DC_BROWSE,
-        timeout=REF_DC_BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not ref_browse:
-        raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
-    print("Found Ref./ DC No Browse")
-    print("Focusing Ref./ DC No Browse")
-    if not focus_element(ref_browse):
-        raise SystemExit("Could not focus Ref./ DC No Browse.")
-    ref_browse.type_keys("{ENTER}")
-    print("Selected Ref./ DC No Browse item")
-
-    print("Inward bill selected tabbing 4 times so that the bill loads in the UI")
-    receipt.set_focus()
-    time.sleep(1)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    print("Pressed Tab 4 times")
-
-    print("Waiting for Mismatch amount notification (timeout 5 min, check every 5s)")
-    goods_inwards_win = find_named_window(
-        desktop,
-        receipt,
-        GOODS_INWARDS_WINDOW,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not goods_inwards_win:
-        raise SystemExit("Timed out waiting for Goods Inwards window.")
-    print("Found Mismatch amount notification")
-    print("Focusing Mismatch amount notification")
-    if not focus_element(goods_inwards_win):
-        raise SystemExit("Could not focus Mismatch amount notification.")
-    time.sleep(0.2)
-    goods_inwards_win.type_keys("{ENTER}")
-    print("Pressed Enter on Mismatch amount notification")
+    # add = find_add(receipt)
+    # if not add:
+    #     raise SystemExit("Could not find Add.")
+    # print("Clicking Add")
+    # add.click_input()
+    # time.sleep(0.1)
+    #
+    # # Step 1: Transaction type
+    # combo = find_transaction_type_combo(receipt)
+    # if not combo:
+    #     raise SystemExit("Could not find Transaction Type ComboBox (AutomationId 3).")
+    #
+    # open_btn = find_open_button(combo)
+    # if not open_btn:
+    #     raise SystemExit("Could not find Open on the Transaction Type ComboBox.")
+    # print("Clicking dropdown of Transaction Type")
+    # open_btn.click_input()
+    # time.sleep(0.1)
+    # print("Pressing Down")
+    # combo.type_keys("{DOWN}")
+    # time.sleep(0.1)
+    # combo.type_keys("{ENTER}")
+    # print("Pressed Enter")
+    # time.sleep(0.1)
+    #
+    # # Step 2: Reason code
+    # # Last focused AutomationId is 8 = Reason code
+    # reason = find_by_automation_id(receipt, REASON_CODE_AUTOMATION_ID)
+    # if not reason:
+    #     raise SystemExit("Could not find control AutomationId 8.")
+    # print("Clicking AutomationId 8 (Reason code)")
+    # reason.click_input()
+    # time.sleep(0.2)
+    # reason.type_keys("{F2}")
+    # print("Pressed F2")
+    #
+    # print("Waiting for Browse (timeout 5 min, check every 5s)")
+    # browse = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     BROWSE_WINDOW,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not browse:
+    #     raise SystemExit("Timed out waiting for Browse.")
+    # print("Focusing Browse")
+    # if not focus_element(browse):
+    #     raise SystemExit("Could not focus Browse.")
+    # time.sleep(0.2)
+    # browse.type_keys("{DOWN}")
+    # time.sleep(0.2)
+    # browse.type_keys("{ENTER}")
+    # print("Selected Browse item")
+    #
+    # # Step 3: Supplier ID
+    # # AutomationId 4 is Supplier ID — focus and F2
+    # field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
+    # if not field4:
+    #     raise SystemExit("Could not find control AutomationId 4.")
+    # print("Focusing AutomationId 4 (Supplier ID)")
+    # field4.click_input()
+    # time.sleep(0.2)
+    # field4.type_keys("{F2}")
+    # print("Pressed F2 on Supplier ID")
+    #
+    # print("Waiting for Supplier Browse (timeout 5 min, check every 5s)")
+    # supplier_browse = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     BROWSE_WINDOW,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not supplier_browse:
+    #     raise SystemExit("Timed out waiting for Supplier Browse.")
+    # print("Focusing Supplier Browse")
+    # if not focus_element(supplier_browse):
+    #     raise SystemExit("Could not focus Supplier Browse.")
+    # time.sleep(0.2)
+    # # k = Enter only (no extra Downs). c = Down twice then Enter.
+    # if supplier_choice == "c":
+    #     supplier_browse.type_keys("{DOWN}")
+    #     time.sleep(0.2)
+    #     supplier_browse.type_keys("{DOWN}")
+    #     time.sleep(0.2)
+    # supplier_browse.type_keys("{ENTER}")
+    # print("Selected Supplier Browse item")
+    #
+    # # Step 4: Ref / DC No
+    # field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
+    # if not field5:
+    #     raise SystemExit("Could not find control AutomationId 5.")
+    # print("Focusing AutomationId 5")
+    # field5.click_input()
+    # print("Pressing F2 on AutomationId 5 (this step takes time)")
+    # field5.type_keys("{F2}")
+    #
+    # print("Waiting for Ref./ DC No Browse (timeout 7 min, check every 5s)")
+    # ref_browse = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     REF_DC_BROWSE,
+    #     timeout=REF_DC_BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not ref_browse:
+    #     raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
+    # print("Found Ref./ DC No Browse")
+    # print("Focusing Ref./ DC No Browse")
+    # if not focus_element(ref_browse):
+    #     raise SystemExit("Could not focus Ref./ DC No Browse.")
+    # ref_browse.type_keys("{ENTER}")
+    # print("Selected Ref./ DC No Browse item")
+    #
+    # print("Inward bill selected tabbing 4 times so that the bill loads in the UI")
+    # receipt.set_focus()
+    # time.sleep(1)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # time.sleep(0.2)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # time.sleep(0.2)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # time.sleep(0.2)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # print("Pressed Tab 4 times")
+    #
+    # print("Waiting for Mismatch amount notification (timeout 5 min, check every 5s)")
+    # goods_inwards_win = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     GOODS_INWARDS_WINDOW,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not goods_inwards_win:
+    #     raise SystemExit("Timed out waiting for Goods Inwards window.")
+    # print("Found Mismatch amount notification")
+    # print("Focusing Mismatch amount notification")
+    # if not focus_element(goods_inwards_win):
+    #     raise SystemExit("Could not focus Mismatch amount notification.")
+    # time.sleep(0.2)
+    # goods_inwards_win.type_keys("{ENTER}")
+    # print("Pressed Enter on Mismatch amount notification")
 
     # DC/Inv total amount
     print("Waiting for DC/Inv total")
@@ -723,30 +723,41 @@ def main():
         raise SystemExit("Could not find DC/Inv total.")
     print("Focusing DC/Inv total")
     dc_inv_total.click_input()
-    value = ""
-    populated_end = time.time() + 30
-    while time.time() < populated_end:
-        value = edit_text_of(dc_inv_total)
-        if str(value).strip():
-            break
-        time.sleep(0.3)
-    print("DC/Inv total:", value)
-    rounded = round_dc_inv_total(value)
-    if rounded is None:
-        print("Could not parse DC/Inv total for rounding")
-        return
-    if rounded == rounded.to_integral_value():
-        rounded_text = str(int(rounded))
-    else:
-        rounded_text = format(rounded, "f")
-    print("DC/Inv total rounded:", rounded_text)
-    print("Setting DC/Inv total")
+    # value = ""
+    # populated_end = time.time() + 30
+    # while time.time() < populated_end:
+    #     value = edit_text_of(dc_inv_total)
+    #     if str(value).strip():
+    #         break
+    #     time.sleep(0.3)
+    # print("DC/Inv total:", value)
+    # rounded = round_dc_inv_total(value)
+    # if rounded is None:
+    #     print("Could not parse DC/Inv total for rounding")
+    #     return
+    # if rounded == rounded.to_integral_value():
+    #     rounded_text = str(int(rounded))
+    # else:
+    #     rounded_text = format(rounded, "f")
+    # print("DC/Inv total rounded:", rounded_text)
+    # print("Setting DC/Inv total")
+    # try:
+    #     dc_inv_total.set_edit_text(rounded_text)
+    # except Exception:
+    #     dc_inv_total.type_keys("^a")
+    #     dc_inv_total.type_keys(rounded_text, with_spaces=False)
+    # print("Set DC/Inv total to", rounded_text)
+
+    # Ad hoc test — delete later
+    rounded_text = "14770.10"
+    print("Setting DC/Inv total (ad hoc) to", rounded_text)
     try:
         dc_inv_total.set_edit_text(rounded_text)
     except Exception:
         dc_inv_total.type_keys("^a")
         dc_inv_total.type_keys(rounded_text, with_spaces=False)
     print("Set DC/Inv total to", rounded_text)
+
     print("Moving focus out of DC/Inv total")
     dc_inv_total.type_keys("{TAB}")
 
