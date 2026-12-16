@@ -1,1 +1,4 @@
 pywinauto
+fastapi
+uvicorn
+jinja2

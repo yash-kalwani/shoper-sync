@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Inward · Shoper Sync{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0" style="max-width: 36rem;">
+  <h1 class="h4 mb-3">Inward</h1>
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form id="inward-form" novalidate>
+        <fieldset class="mb-3">
+          <legend class="form-label fs-6 mb-2">City</legend>
+          <div class="form-check">
+            <input
+              class="form-check-input city-check"
+              type="radio"
+              name="city"
+              id="city-karnataka"
+              value="k"
+              required
+            >
+            <label class="form-check-label" for="city-karnataka">Karnataka</label>
+          </div>
+          <div class="form-check">
+            <input
+              class="form-check-input city-check"
+              type="radio"
+              name="city"
+              id="city-cochin"
+              value="c"
+              required
+            >
+            <label class="form-check-label" for="city-cochin">Cochin</label>
+          </div>
+          <div class="text-danger small mt-1" id="city-error" hidden>
+            Select Karnataka or Cochin.
+          </div>
+        </fieldset>
+
+        <div class="mb-4">
+          <label for="invoice-input" class="form-label">Invoice numbers</label>
+          <div class="input-group">
+            <input
+              type="text"
+              class="form-control"
+              id="invoice-input"
+              autocomplete="off"
+            >
+            <button type="button" class="btn btn-outline-primary" id="add-invoice">
+              Add
+            </button>
+          </div>
+          <div class="text-danger small mt-1" id="invoice-input-error" hidden>
+            Enter an invoice number.
+          </div>
+          <ul class="list-group mt-2" id="invoice-list" hidden></ul>
+          <div class="text-danger small mt-1" id="invoices-error" hidden>
+            Add at least one invoice number.
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" id="start-button">
+          <span class="spinner-border spinner-border-sm me-2" id="start-spinner" role="status" hidden></span>
+          <span id="start-label">Start</span>
+        </button>
+        <p class="small text-center mt-2 mb-0" id="start-hint" aria-live="polite" hidden></p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const form = document.getElementById("inward-form");
+  const invoiceInput = document.getElementById("invoice-input");
+  const addButton = document.getElementById("add-invoice");
+  const invoiceList = document.getElementById("invoice-list");
+  const invoiceInputError = document.getElementById("invoice-input-error");
+  const invoicesError = document.getElementById("invoices-error");
+  const cityError = document.getElementById("city-error");
+  const startButton = document.getElementById("start-button");
+  const startSpinner = document.getElementById("start-spinner");
+  const startLabel = document.getElementById("start-label");
+  const startHint = document.getElementById("start-hint");
+  const invoices = [];
+
+  function setStartState(state, message) {
+    startSpinner.hidden = state !== "loading";
+    startButton.disabled = state === "loading" || state === "running";
+    startButton.className = "btn w-100 " + (
+      state === "running" ? "btn-success" : "btn-primary"
+    );
+    startLabel.textContent = {
+      idle: "Start",
+      loading: "Starting…",
+      running: "Running",
+      error: "Start",
+    }[state];
+    if (message) {
+      startHint.hidden = false;
+      startHint.className = "small text-center mt-2 mb-0 " + (
+        state === "error" ? "text-danger" : "text-muted"
+      );
+      startHint.textContent = message;
+    } else {
+      startHint.hidden = true;
+      startHint.textContent = "";
+    }
+  }
+
+  function errorDetail(data) {
+    if (!data || data.detail == null) {
+      return "Could not start.";
+    }
+    if (typeof data.detail === "string") {
+      return data.detail;
+    }
+    return "Could not start.";
+  }
+
+  function renderInvoices() {
+    invoiceList.hidden = invoices.length === 0;
+    invoiceList.innerHTML = invoices
+      .map((number) => `<li class="list-group-item">${number}</li>`)
+      .join("");
+    if (invoices.length > 0) {
+      invoicesError.hidden = true;
+    }
+  }
+
+  function addInvoice() {
+    const number = invoiceInput.value.trim();
+    invoiceInputError.hidden = Boolean(number);
+    if (!number) {
+      return;
+    }
+    invoices.push(number);
+    invoiceInput.value = "";
+    invoiceInput.focus();
+    renderInvoices();
+  }
+
+  addButton.addEventListener("click", addInvoice);
+
+  invoiceInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addInvoice();
+    }
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const cityValid = Boolean(form.city.value);
+    const invoicesValid = invoices.length > 0;
+    cityError.hidden = cityValid;
+    invoicesError.hidden = invoicesValid;
+    if (!cityValid || !invoicesValid) {
+      return;
+    }
+
+    setStartState("loading");
+    try {
+      const response = await fetch("/inward/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ city: form.city.value, invoices }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(errorDetail(data));
+      }
+      setStartState("running", "Leave the mouse on the till until this finishes.");
+    } catch (error) {
+      setStartState("error", error.message);
+    }
+  });
+
+  form.querySelectorAll("input[name='city']").forEach((input) => {
+    input.addEventListener("change", () => {
+      cityError.hidden = true;
+    });
+  });
+</script>
+{% endblock %}

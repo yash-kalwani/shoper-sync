@@ -1,33 +1,16 @@
 # Shoper Sync
 
-Small Windows automation for Shoper 9 **Order Allocation / Order Scanning**.
+Windows automation for Shoper 9 goods inwards, plus a small local web app to trigger it.
 
-## What it does
+## Inward web app (Windows)
 
-1. Click **Sync**
-2. Click **Yes** on the "Click Yes to Sync??" prompt
-3. If **Auto Refresh** appears, click **Yes**
-4. If **Order Downloading** appears, wait for it (poll, do not sleep blindly) and click **OK**
-5. If nothing else appears within 1 minute, stop
-
-## On the Shoper PC (Windows)
+Jockey and Shoper should already be open. Then:
 
 ```powershell
-git clone https://github.com/yash-kalwani/shoper-sync.git
-cd shoper-sync
-py -m pip install -r requirements.txt
-```
-
-Open Shoper on the Order Scanning screen, then:
-
-```powershell
-py shoper_sync.py
-```
-
-To get the latest script later:
-
-```powershell
-cd shoper-sync
+cd $env:USERPROFILE\Desktop\shoper-sync
 git pull
-py shoper_sync.py
+py -m pip install -r requirements.txt
+py -m frontend.main
 ```
+
+On this PC open `http://127.0.0.1:8080`. From a phone on the same Wi‑Fi use `http://<this-pc-ip>:8080`.
