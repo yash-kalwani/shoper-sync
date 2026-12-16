@@ -14,6 +14,7 @@ SHOPER_DIALOG = "shoper"
 SHOPER_MAIN = "Shoper -  (MH-SAINATH ENTERPRISES - MDC)"
 STOCK_MENU = "stock"
 GOODS_INWARDS = "good inwards"
+GOODS_INWARDS_WINDOW = "goods inwards"  # modal Window (50032) after Ref/DC tabs
 CUSTOMIZATION_MENU = "customization"
 DOWNLOAD_DIALOG_TIMEOUT = 300
 DOWNLOAD_OK_DELAY = 5
@@ -632,6 +633,7 @@ def main():
         raise SystemExit("Could not focus Ref./ DC No Browse.")
     ref_browse.type_keys("{ENTER}")
     print("Selected Ref./ DC No Browse item")
+    
     print("Focusing Goods Receipt")
     receipt.set_focus()
     time.sleep(0.2)
@@ -647,6 +649,25 @@ def main():
     print("Pressing Tab")
     receipt.type_keys("{TAB}")
     print("Pressed Tab 4 times")
+
+    print("Waiting for Goods Inwards window (timeout 5 min, check every 5s)")
+    goods_inwards_win = find_named_window(
+        desktop,
+        receipt,
+        GOODS_INWARDS_WINDOW,
+        timeout=BROWSE_TIMEOUT,
+        poll=BROWSE_POLL,
+        log_checks=True,
+    )
+    if not goods_inwards_win:
+        raise SystemExit("Timed out waiting for Goods Inwards window.")
+    print("Found Goods Inwards")
+    print("Focusing Goods Inwards")
+    if not focus_element(goods_inwards_win):
+        raise SystemExit("Could not focus Goods Inwards.")
+    time.sleep(0.2)
+    goods_inwards_win.type_keys("{ENTER}")
+    print("Pressed Enter on Goods Inwards")
 
 
 if __name__ == "__main__":
