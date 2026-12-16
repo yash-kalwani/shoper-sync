@@ -630,11 +630,23 @@ def main():
     print("Focusing Ref./ DC No Browse")
     if not focus_element(ref_browse):
         raise SystemExit("Could not focus Ref./ DC No Browse.")
-    # time.sleep(0.2)
-    # ref_browse.type_keys("{DOWN}")
-    # time.sleep(0.2)
     ref_browse.type_keys("{ENTER}")
     print("Selected Ref./ DC No Browse item")
+    print("Focusing Goods Receipt")
+    receipt.set_focus()
+    time.sleep(0.2)
+    print("Pressing Tab")
+    receipt.type_keys("{TAB}")
+    time.sleep(0.2)
+    print("Pressing Tab")
+    receipt.type_keys("{TAB}")
+    time.sleep(0.2)
+    print("Pressing Tab")
+    receipt.type_keys("{TAB}")
+    time.sleep(0.2)
+    print("Pressing Tab")
+    receipt.type_keys("{TAB}")
+    print("Pressed Tab 4 times")
 
 
 if __name__ == "__main__":
