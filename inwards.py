@@ -25,6 +25,7 @@ FIELD_4_AUTOMATION_ID = "4"  # Supplier ID — rename later if we tidy var names
 FIELD_5_AUTOMATION_ID = "5"
 REASON_CODE_AUTOMATION_ID = "8"  # Reason code — last focused AutomationId before we stop
 DC_INV_TOTAL_AUTOMATION_ID = "60"  # DC/Inv total, Edit (50004), no name
+GOODS_RECEIPT_OK_AUTOMATION_ID = "38"  # OK button on Goods Receipt
 BROWSE_WINDOW = "browse"
 REF_DC_BROWSE = "ref./ dc no browse"
 BROWSE_TIMEOUT = 300
@@ -765,6 +766,15 @@ def main():
     time.sleep(0.2)
     goods_inwards_after_total.type_keys("{ENTER}")
     print("Pressed Enter on Goods Inwards")
+    
+    
+    time.sleep(0.2)
+    ok_btn = find_by_automation_id(receipt, GOODS_RECEIPT_OK_AUTOMATION_ID)
+    if not ok_btn:
+        raise SystemExit("Could not find Goods Receipt OK (AutomationId 38).")
+    print("Clicking Goods Receipt OK")
+    ok_btn.click_input()
+    print("Clicked Goods Receipt OK")
     return
 
 
