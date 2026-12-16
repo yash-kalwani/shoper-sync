@@ -19,7 +19,7 @@ DOWNLOAD_DIALOG_TIMEOUT = 300
 DOWNLOAD_OK_DELAY = 5
 GOODS_RECEIPT = "goods receipt"
 TRANSACTION_TYPE_AUTOMATION_ID = "3"
-FIELD_4_AUTOMATION_ID = "4"
+FIELD_4_AUTOMATION_ID = "4"  # Supplier ID — rename later if we tidy var names
 FIELD_5_AUTOMATION_ID = "5"
 REASON_CODE_AUTOMATION_ID = "8"
 BROWSE_WINDOW = "browse"
@@ -541,10 +541,11 @@ def main():
     print("Pressed F2")
     time.sleep(0.3)
 
+    # AutomationId 4 is Supplier ID
     field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
     if not field4:
         raise SystemExit("Could not find control AutomationId 4.")
-    print("Found AutomationId 4")
+    print("Found AutomationId 4 (Supplier ID)")
 
     pane = find_scroll_pane_near(field4, receipt)
     if not pane:
