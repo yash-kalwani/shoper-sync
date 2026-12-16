@@ -469,13 +469,13 @@ def main():
     # time.sleep(0.5)
 
     # --- Part 2: Shoper Good Inwards ---
-    # shoper = find_shoper_main(desktop)
-    # if not shoper:
-    #     raise SystemExit("Could not find Shoper main window.")
+    shoper = find_shoper_main(desktop)
+    if not shoper:
+        raise SystemExit("Could not find Shoper main window.")
 
-    # print("Focusing:", label_of(shoper))
-    # shoper.set_focus()
-    # time.sleep(0.3)
+    print("Focusing:", label_of(shoper))
+    shoper.set_focus()
+    time.sleep(0.3)
 
     # stock = find_named_menu_item(shoper, STOCK_MENU)
     # if not stock:
