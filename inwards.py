@@ -511,7 +511,15 @@ def main():
         raise SystemExit("Usage: py inwards.py k|c 4 5 6 7 8 9 10")
 
     # --- Part 1: Jockey PT Files download ---
-    jockey = ensure_jockey_window(desktop)
+    jockey = find_jockey_window(desktop)
+    if jockey:
+        print("Jockey already open:", label_of(jockey))
+    else:
+        shoper = find_shoper_main(desktop)
+        if not shoper:
+            raise SystemExit("Could not find Jockey MainMenu or Shoper window.")
+        print("Jockey not open, opening from Shoper")
+        jockey = open_jockey_from_shoper(desktop, shoper)
 
     print("Focusing:", label_of(jockey))
     jockey.set_focus()
