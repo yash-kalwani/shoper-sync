@@ -615,18 +615,6 @@ def main():
     field5.type_keys("{F2}")
     print("Pressed F2 on AutomationId 5")
 
-    print("Focusing Goods Receipt")
-    receipt.set_focus()
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    receipt.type_keys("{F2}")
-    print("Pressed F2")
-
     print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
     ref_browse = find_named_window(
         desktop,
