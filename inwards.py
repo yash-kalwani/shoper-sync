@@ -571,40 +571,40 @@ def main():
     # browse.type_keys("{ENTER}")
     # print("Selected Browse item")
 
-    # Step 3: Supplier ID
-    # AutomationId 4 is Supplier ID — focus and F2
-    field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
-    if not field4:
-        raise SystemExit("Could not find control AutomationId 4.")
-    print("Focusing AutomationId 4 (Supplier ID)")
-    field4.click_input()
-    time.sleep(0.2)
-    field4.type_keys("{F2}")
-    print("Pressed F2 on Supplier ID")
-
-    print("Waiting for Supplier Browse (timeout 5 min, check every 5s)")
-    supplier_browse = find_named_window(
-        desktop,
-        receipt,
-        BROWSE_WINDOW,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not supplier_browse:
-        raise SystemExit("Timed out waiting for Supplier Browse.")
-    print("Focusing Supplier Browse")
-    if not focus_element(supplier_browse):
-        raise SystemExit("Could not focus Supplier Browse.")
-    time.sleep(0.2)
-    # k = Enter only (no extra Downs). c = Down twice then Enter.
-    if supplier_choice == "c":
-        supplier_browse.type_keys("{DOWN}")
-        time.sleep(0.2)
-        supplier_browse.type_keys("{DOWN}")
-        time.sleep(0.2)
-    supplier_browse.type_keys("{ENTER}")
-    print("Selected Supplier Browse item")
+    # # Step 3: Supplier ID
+    # # AutomationId 4 is Supplier ID — focus and F2
+    # field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
+    # if not field4:
+    #     raise SystemExit("Could not find control AutomationId 4.")
+    # print("Focusing AutomationId 4 (Supplier ID)")
+    # field4.click_input()
+    # time.sleep(0.2)
+    # field4.type_keys("{F2}")
+    # print("Pressed F2 on Supplier ID")
+    #
+    # print("Waiting for Supplier Browse (timeout 5 min, check every 5s)")
+    # supplier_browse = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     BROWSE_WINDOW,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not supplier_browse:
+    #     raise SystemExit("Timed out waiting for Supplier Browse.")
+    # print("Focusing Supplier Browse")
+    # if not focus_element(supplier_browse):
+    #     raise SystemExit("Could not focus Supplier Browse.")
+    # time.sleep(0.2)
+    # # k = Enter only (no extra Downs). c = Down twice then Enter.
+    # if supplier_choice == "c":
+    #     supplier_browse.type_keys("{DOWN}")
+    #     time.sleep(0.2)
+    #     supplier_browse.type_keys("{DOWN}")
+    #     time.sleep(0.2)
+    # supplier_browse.type_keys("{ENTER}")
+    # print("Selected Supplier Browse item")
 
     # Step 4: Ref / DC No
     field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
@@ -627,6 +627,14 @@ def main():
     if not ref_browse:
         raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
     print("Found Ref./ DC No Browse")
+    print("Focusing Ref./ DC No Browse")
+    if not focus_element(ref_browse):
+        raise SystemExit("Could not focus Ref./ DC No Browse.")
+    time.sleep(0.2)
+    ref_browse.type_keys("{DOWN}")
+    time.sleep(0.2)
+    ref_browse.type_keys("{ENTER}")
+    print("Selected Ref./ DC No Browse item")
 
 
 if __name__ == "__main__":
