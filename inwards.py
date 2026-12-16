@@ -428,12 +428,12 @@ def main():
     except Exception:
         edit.type_keys(invoice_numbers, with_spaces=False)
 
-    # download = find_download(pt_window)
-    # if not download:
-    #     raise SystemExit("Could not find Download button.")
-    # print("Clicking Download")
-    # download.click_input()
-    print("Part 1 done (invoice numbers typed). Click Download manually.")
+    download = find_download(pt_window)
+    if not download:
+        raise SystemExit("Could not find Download button.")
+    print("Clicking Download")
+    download.click_input()
+    print("Part 1 done (Download clicked)")
     return
 
     # --- Part 2: Shoper Good Inwards (commented out) ---
