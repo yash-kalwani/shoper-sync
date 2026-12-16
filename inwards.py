@@ -23,7 +23,6 @@ FIELD_4_AUTOMATION_ID = "4"  # Supplier ID — rename later if we tidy var names
 FIELD_5_AUTOMATION_ID = "5"
 REASON_CODE_AUTOMATION_ID = "8"  # Reason code — last focused AutomationId before we stop
 BROWSE_WINDOW = "browse"
-SEARCH_RESULT = "search result"
 REF_DC_BROWSE = "ref./ dc no browse"
 BROWSE_TIMEOUT = 300
 BROWSE_POLL = 5
@@ -311,18 +310,6 @@ def find_named_window(desktop, receipt, needle, timeout=15, poll=0.3, log_checks
         if remaining <= 0:
             break
         time.sleep(min(poll, remaining))
-    return None
-
-
-def find_named_group(root, needle):
-    needle = norm(needle)
-    try:
-        groups = root.descendants(control_type="Group")
-    except Exception:
-        return None
-    for el in groups:
-        if needle in norm(label_of(el)):
-            return el
     return None
 
 
@@ -626,36 +613,6 @@ def main():
     field5.click_input()
     field5.type_keys("{F2}")
     print("Pressed F2 on AutomationId 5")
-
-    print("Waiting for Browse (timeout 5 min, check every 5s)")
-    browse = find_named_window(
-        desktop,
-        receipt,
-        BROWSE_WINDOW,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not browse:
-        raise SystemExit("Timed out waiting for Browse.")
-    print("Found Browse")
-
-    search = find_named_group(browse, SEARCH_RESULT)
-    if not search:
-        search = find_named_group(receipt, SEARCH_RESULT)
-    if not search:
-        raise SystemExit("Could not find Search Result group.")
-    print("Focusing Search Result")
-    if not focus_element(search):
-        raise SystemExit("Could not focus Search Result.")
-    time.sleep(0.2)
-    search.type_keys("{DOWN}")
-    time.sleep(0.2)
-    search.type_keys("{DOWN}")
-    time.sleep(0.2)
-    search.type_keys("{ENTER}")
-    print("Selected Search Result item")
-    time.sleep(0.3)
 
     # Step 4: Ref / DC No
     print("Focusing Goods Receipt")
