@@ -612,8 +612,8 @@ def main():
         raise SystemExit("Could not find control AutomationId 5.")
     print("Focusing AutomationId 5")
     field5.click_input()
+    print("Pressing F2 on AutomationId 5 (this step takes time)")
     field5.type_keys("{F2}")
-    print("Pressed F2 on AutomationId 5")
 
     print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
     ref_browse = find_named_window(
