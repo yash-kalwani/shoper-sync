@@ -540,88 +540,90 @@ def main():
     reason.type_keys("{F2}")
     print("Pressed F2")
     time.sleep(0.3)
+    print("Stopped after reason code")
+    return
 
     # AutomationId 4 is Supplier ID
-    field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
-    if not field4:
-        raise SystemExit("Could not find control AutomationId 4.")
-    print("Found AutomationId 4 (Supplier ID)")
-
-    pane = find_scroll_pane_near(field4, receipt)
-    if not pane:
-        raise SystemExit("Could not find list pane near AutomationId 4.")
-    print("Focusing pane")
-    if not focus_element(pane):
-        raise SystemExit("Could not focus list pane.")
-    time.sleep(0.2)
-    pane.type_keys("{DOWN}")
-    time.sleep(0.2)
-    pane.type_keys("{ENTER}")
-    print("Selected pane item")
-    time.sleep(0.3)
-
-    field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
-    if not field5:
-        raise SystemExit("Could not find control AutomationId 5.")
-    print("Focusing AutomationId 5")
-    field5.click_input()
-    field5.type_keys("{F2}")
-    print("Pressed F2 on AutomationId 5")
-
-    print("Waiting for Browse (timeout 5 min, check every 5s)")
-    browse = find_named_window(
-        desktop,
-        receipt,
-        BROWSE_WINDOW,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not browse:
-        raise SystemExit("Timed out waiting for Browse.")
-    print("Found Browse")
-
-    search = find_named_group(browse, SEARCH_RESULT)
-    if not search:
-        search = find_named_group(receipt, SEARCH_RESULT)
-    if not search:
-        raise SystemExit("Could not find Search Result group.")
-    print("Focusing Search Result")
-    if not focus_element(search):
-        raise SystemExit("Could not focus Search Result.")
-    time.sleep(0.2)
-    search.type_keys("{DOWN}")
-    time.sleep(0.2)
-    search.type_keys("{DOWN}")
-    time.sleep(0.2)
-    search.type_keys("{ENTER}")
-    print("Selected Search Result item")
-    time.sleep(0.3)
-
-    print("Focusing Goods Receipt")
-    receipt.set_focus()
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    receipt.type_keys("{F2}")
-    print("Pressed F2")
-
-    print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
-    ref_browse = find_named_window(
-        desktop,
-        receipt,
-        REF_DC_BROWSE,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not ref_browse:
-        raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
-    print("Found Ref./ DC No Browse")
+    # field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
+    # if not field4:
+    #     raise SystemExit("Could not find control AutomationId 4.")
+    # print("Found AutomationId 4 (Supplier ID)")
+    #
+    # pane = find_scroll_pane_near(field4, receipt)
+    # if not pane:
+    #     raise SystemExit("Could not find list pane near AutomationId 4.")
+    # print("Focusing pane")
+    # if not focus_element(pane):
+    #     raise SystemExit("Could not focus list pane.")
+    # time.sleep(0.2)
+    # pane.type_keys("{DOWN}")
+    # time.sleep(0.2)
+    # pane.type_keys("{ENTER}")
+    # print("Selected pane item")
+    # time.sleep(0.3)
+    #
+    # field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
+    # if not field5:
+    #     raise SystemExit("Could not find control AutomationId 5.")
+    # print("Focusing AutomationId 5")
+    # field5.click_input()
+    # field5.type_keys("{F2}")
+    # print("Pressed F2 on AutomationId 5")
+    #
+    # print("Waiting for Browse (timeout 5 min, check every 5s)")
+    # browse = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     BROWSE_WINDOW,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not browse:
+    #     raise SystemExit("Timed out waiting for Browse.")
+    # print("Found Browse")
+    #
+    # search = find_named_group(browse, SEARCH_RESULT)
+    # if not search:
+    #     search = find_named_group(receipt, SEARCH_RESULT)
+    # if not search:
+    #     raise SystemExit("Could not find Search Result group.")
+    # print("Focusing Search Result")
+    # if not focus_element(search):
+    #     raise SystemExit("Could not focus Search Result.")
+    # time.sleep(0.2)
+    # search.type_keys("{DOWN}")
+    # time.sleep(0.2)
+    # search.type_keys("{DOWN}")
+    # time.sleep(0.2)
+    # search.type_keys("{ENTER}")
+    # print("Selected Search Result item")
+    # time.sleep(0.3)
+    #
+    # print("Focusing Goods Receipt")
+    # receipt.set_focus()
+    # time.sleep(0.2)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # time.sleep(0.2)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # time.sleep(0.2)
+    # receipt.type_keys("{F2}")
+    # print("Pressed F2")
+    #
+    # print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
+    # ref_browse = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     REF_DC_BROWSE,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not ref_browse:
+    #     raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
+    # print("Found Ref./ DC No Browse")
 
 
 if __name__ == "__main__":
