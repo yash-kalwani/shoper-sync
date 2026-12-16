@@ -560,28 +560,19 @@ def main():
     time.sleep(0.2)
     browse.type_keys("{ENTER}")
     print("Selected Browse item")
-    print("Stopped after reason code Browse")
-    return
 
-    # AutomationId 4 is Supplier ID (not the next step after reason code)
+    # AutomationId 4 is Supplier ID — focus and F2 (commented for now)
     # field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
     # if not field4:
     #     raise SystemExit("Could not find control AutomationId 4.")
-    # print("Found AutomationId 4 (Supplier ID)")
-    #
-    # pane = find_scroll_pane_near(field4, receipt)
-    # if not pane:
-    #     raise SystemExit("Could not find list pane near AutomationId 4.")
-    # print("Focusing pane")
-    # if not focus_element(pane):
-    #     raise SystemExit("Could not focus list pane.")
+    # print("Focusing AutomationId 4 (Supplier ID)")
+    # field4.click_input()
     # time.sleep(0.2)
-    # pane.type_keys("{DOWN}")
-    # time.sleep(0.2)
-    # pane.type_keys("{ENTER}")
-    # print("Selected pane item")
-    # time.sleep(0.3)
-    #
+    # field4.type_keys("{F2}")
+    # print("Pressed F2 on Supplier ID")
+    print("Stopped after reason code Browse")
+    return
+
     # field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
     # if not field5:
     #     raise SystemExit("Could not find control AutomationId 5.")
