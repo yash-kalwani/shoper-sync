@@ -733,8 +733,19 @@ def main():
     rounded = round_dc_inv_total(value)
     if rounded is None:
         print("Could not parse DC/Inv total for rounding")
+        return
+    if rounded == rounded.to_integral_value():
+        rounded_text = str(int(rounded))
     else:
-        print("DC/Inv total rounded:", rounded)
+        rounded_text = format(rounded, "f")
+    print("DC/Inv total rounded:", rounded_text)
+    print("Setting DC/Inv total")
+    try:
+        dc_inv_total.set_edit_text(rounded_text)
+    except Exception:
+        dc_inv_total.type_keys("^a")
+        dc_inv_total.type_keys(rounded_text, with_spaces=False)
+    print("Set DC/Inv total to", rounded_text)
     return
 
 
