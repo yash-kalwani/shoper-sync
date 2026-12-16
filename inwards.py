@@ -630,58 +630,58 @@ def main():
     # print("Pressing F2 on AutomationId 5 (this step takes time)")
     # field5.type_keys("{F2}")
 
-    print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
-    ref_browse = find_named_window(
-        desktop,
-        receipt,
-        REF_DC_BROWSE,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not ref_browse:
-        raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
-    print("Found Ref./ DC No Browse")
-    print("Focusing Ref./ DC No Browse")
-    if not focus_element(ref_browse):
-        raise SystemExit("Could not focus Ref./ DC No Browse.")
-    ref_browse.type_keys("{ENTER}")
-    print("Selected Ref./ DC No Browse item")
-    
-    print("Inward bill selected tabbing 4 times so that the bill loads in the UI")
-    receipt.set_focus()
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    print("Pressed Tab 4 times")
-
-    print("Waiting for Mismatch amount notification (timeout 5 min, check every 5s)")
-    goods_inwards_win = find_named_window(
-        desktop,
-        receipt,
-        GOODS_INWARDS_WINDOW,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not goods_inwards_win:
-        raise SystemExit("Timed out waiting for Goods Inwards window.")
-    print("Found Mismatch amount notification")
-    print("Focusing Mismatch amount notification")
-    if not focus_element(goods_inwards_win):
-        raise SystemExit("Could not focus Mismatch amount notification.")
-    time.sleep(0.2)
-    goods_inwards_win.type_keys("{ENTER}")
-    print("Pressed Enter on Mismatch amount notification")
+    # print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
+    # ref_browse = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     REF_DC_BROWSE,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not ref_browse:
+    #     raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
+    # print("Found Ref./ DC No Browse")
+    # print("Focusing Ref./ DC No Browse")
+    # if not focus_element(ref_browse):
+    #     raise SystemExit("Could not focus Ref./ DC No Browse.")
+    # ref_browse.type_keys("{ENTER}")
+    # print("Selected Ref./ DC No Browse item")
+    #
+    # print("Inward bill selected tabbing 4 times so that the bill loads in the UI")
+    # receipt.set_focus()
+    # time.sleep(0.2)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # time.sleep(0.2)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # time.sleep(0.2)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # time.sleep(0.2)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # print("Pressed Tab 4 times")
+    #
+    # print("Waiting for Mismatch amount notification (timeout 5 min, check every 5s)")
+    # goods_inwards_win = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     GOODS_INWARDS_WINDOW,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not goods_inwards_win:
+    #     raise SystemExit("Timed out waiting for Goods Inwards window.")
+    # print("Found Mismatch amount notification")
+    # print("Focusing Mismatch amount notification")
+    # if not focus_element(goods_inwards_win):
+    #     raise SystemExit("Could not focus Mismatch amount notification.")
+    # time.sleep(0.2)
+    # goods_inwards_win.type_keys("{ENTER}")
+    # print("Pressed Enter on Mismatch amount notification")
 
     # DC/Inv total amount
     print("Waiting for DC/Inv total")
@@ -689,13 +689,6 @@ def main():
     end = time.time() + BROWSE_TIMEOUT
     while time.time() < end:
         dc_inv_total = find_by_automation_id(receipt, DC_INV_TOTAL_AUTOMATION_ID)
-        if not dc_inv_total:
-            try:
-                dc_inv_total = find_by_automation_id(
-                    goods_inwards_win, DC_INV_TOTAL_AUTOMATION_ID
-                )
-            except Exception:
-                pass
         if dc_inv_total:
             break
         print("Checking for DC/Inv total")
