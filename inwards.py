@@ -630,10 +630,10 @@ def main():
     print("Focusing Ref./ DC No Browse")
     if not focus_element(ref_browse):
         raise SystemExit("Could not focus Ref./ DC No Browse.")
-    time.sleep(0.2)
-    ref_browse.type_keys("{DOWN}")
     # time.sleep(0.2)
-    # ref_browse.type_keys("{ENTER}")
+    # ref_browse.type_keys("{DOWN}")
+    # time.sleep(0.2)
+    ref_browse.type_keys("{ENTER}")
     print("Selected Ref./ DC No Browse item")
 
 
