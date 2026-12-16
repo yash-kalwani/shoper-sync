@@ -810,7 +810,7 @@ def main():
     if not child_ok:
         raise SystemExit("Timed out waiting for ThunderRT6FormDC OK (AutomationId 21).")
     print("Clicking child OK (AutomationId 21)")
-    child_ok.click_input()
+    # child_ok.click_input()
     print("Clicked child OK")
     return
 
