@@ -723,34 +723,24 @@ def main():
         raise SystemExit("Could not find DC/Inv total.")
     print("Focusing DC/Inv total")
     dc_inv_total.click_input()
-    # value = ""
-    # populated_end = time.time() + 30
-    # while time.time() < populated_end:
-    #     value = edit_text_of(dc_inv_total)
-    #     if str(value).strip():
-    #         break
-    #     time.sleep(0.3)
-    # print("DC/Inv total:", value)
-    # rounded = round_dc_inv_total(value)
-    # if rounded is None:
-    #     print("Could not parse DC/Inv total for rounding")
-    #     return
-    # if rounded == rounded.to_integral_value():
-    #     rounded_text = str(int(rounded))
-    # else:
-    #     rounded_text = format(rounded, "f")
-    # print("DC/Inv total rounded:", rounded_text)
-    # print("Setting DC/Inv total")
-    # try:
-    #     dc_inv_total.set_edit_text(rounded_text)
-    # except Exception:
-    #     dc_inv_total.type_keys("^a")
-    #     dc_inv_total.type_keys(rounded_text, with_spaces=False)
-    # print("Set DC/Inv total to", rounded_text)
-
-    # Ad hoc test — delete later
-    rounded_text = "14770.10"
-    print("Setting DC/Inv total (ad hoc) to", rounded_text)
+    value = ""
+    populated_end = time.time() + 30
+    while time.time() < populated_end:
+        value = edit_text_of(dc_inv_total)
+        if str(value).strip():
+            break
+        time.sleep(0.3)
+    print("DC/Inv total:", value)
+    rounded = round_dc_inv_total(value)
+    if rounded is None:
+        print("Could not parse DC/Inv total for rounding")
+        return
+    if rounded == rounded.to_integral_value():
+        rounded_text = str(int(rounded))
+    else:
+        rounded_text = format(rounded, "f")
+    print("DC/Inv total rounded:", rounded_text)
+    print("Setting DC/Inv total")
     try:
         dc_inv_total.set_edit_text(rounded_text)
     except Exception:
