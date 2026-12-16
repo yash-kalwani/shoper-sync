@@ -21,7 +21,7 @@ GOODS_RECEIPT = "goods receipt"
 TRANSACTION_TYPE_AUTOMATION_ID = "3"
 FIELD_4_AUTOMATION_ID = "4"  # Supplier ID — rename later if we tidy var names
 FIELD_5_AUTOMATION_ID = "5"
-REASON_CODE_AUTOMATION_ID = "8"
+REASON_CODE_AUTOMATION_ID = "8"  # Reason code — last focused AutomationId before we stop
 BROWSE_WINDOW = "browse"
 SEARCH_RESULT = "search result"
 REF_DC_BROWSE = "ref./ dc no browse"
@@ -531,10 +531,11 @@ def main():
     print("Pressed Enter")
     time.sleep(0.1)
 
+    # Last focused AutomationId is 8 = Reason code
     reason = find_by_automation_id(receipt, REASON_CODE_AUTOMATION_ID)
     if not reason:
         raise SystemExit("Could not find control AutomationId 8.")
-    print("Clicking AutomationId 8")
+    print("Clicking AutomationId 8 (Reason code)")
     reason.click_input()
     time.sleep(0.2)
     reason.type_keys("{F2}")
