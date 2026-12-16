@@ -747,6 +747,27 @@ def main():
         dc_inv_total.type_keys("^a")
         dc_inv_total.type_keys(rounded_text, with_spaces=False)
     print("Set DC/Inv total to", rounded_text)
+    print("Moving focus out of DC/Inv total")
+    dc_inv_total.type_keys("{TAB}")
+
+    print("Waiting for Goods Inwards window (timeout 5 min, check every 5s)")
+    goods_inwards_after_total = find_named_window(
+        desktop,
+        receipt,
+        GOODS_INWARDS_WINDOW,
+        timeout=BROWSE_TIMEOUT,
+        poll=BROWSE_POLL,
+        log_checks=True,
+    )
+    if not goods_inwards_after_total:
+        raise SystemExit("Timed out waiting for Goods Inwards window.")
+    print("Found Goods Inwards")
+    print("Focusing Goods Inwards")
+    if not focus_element(goods_inwards_after_total):
+        raise SystemExit("Could not focus Goods Inwards.")
+    time.sleep(0.2)
+    goods_inwards_after_total.type_keys("{ENTER}")
+    print("Pressed Enter on Goods Inwards")
     return
 
 
