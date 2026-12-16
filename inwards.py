@@ -675,7 +675,7 @@ def main():
 
     print("Inward bill selected tabbing 4 times so that the bill loads in the UI")
     receipt.set_focus()
-    time.sleep(0.2)
+    time.sleep(1)
     print("Pressing Tab")
     receipt.type_keys("{TAB}")
     time.sleep(0.2)
