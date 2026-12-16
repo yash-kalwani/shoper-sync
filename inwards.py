@@ -3,6 +3,7 @@ Jockey customizations: open PT Files and type invoice numbers.
 """
 import sys
 import time
+from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_FLOOR
 
 from pywinauto import Desktop
 
@@ -234,6 +235,30 @@ def edit_text_of(el):
         return el.window_text() or ""
     except Exception:
         return ""
+
+
+def round_dc_inv_total(text):
+    cleaned = (
+        str(text)
+        .replace(",", "")
+        .replace("₹", "")
+        .replace("Rs", "")
+        .replace("rs", "")
+        .strip()
+    )
+    try:
+        amount = Decimal(cleaned)
+    except InvalidOperation:
+        return None
+    frac = amount - amount.to_integral_value(rounding=ROUND_FLOOR)
+    if frac == 0:
+        return amount
+    # TODO: handle when decimal is exactly .50
+    if frac == Decimal("0.50"):
+        return amount
+    if frac > Decimal("0.50"):
+        return amount.to_integral_value(rounding=ROUND_CEILING)
+    return amount.to_integral_value(rounding=ROUND_FLOOR)
 
 
 def has_scrollbar(el):
@@ -705,6 +730,11 @@ def main():
             break
         time.sleep(0.3)
     print("DC/Inv total:", value)
+    rounded = round_dc_inv_total(value)
+    if rounded is None:
+        print("Could not parse DC/Inv total for rounding")
+    else:
+        print("DC/Inv total rounded:", rounded)
     return
 
 
