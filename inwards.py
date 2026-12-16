@@ -62,70 +62,6 @@ def invoice_numbers_from_cli():
     return ",".join(parts)
 
 
-def dump_one_window(index, window):
-    try:
-        text = window.window_text() or ""
-    except Exception as exc:
-        text = "<err %s>" % exc
-    try:
-        name = window.element_info.name or ""
-    except Exception:
-        name = ""
-    try:
-        cls = window.element_info.class_name or ""
-    except Exception:
-        cls = ""
-    try:
-        pid = window.element_info.process_id
-    except Exception:
-        pid = "?"
-    try:
-        visible = window.is_visible()
-    except Exception:
-        visible = "?"
-    print(
-        " [%s] %s | name: %s | class: %s | pid: %s | visible: %s | %s"
-        % (index, repr(text), repr(name), repr(cls), pid, visible, control_type_of(window))
-    )
-
-
-def print_window_list(heading, windows):
-    count = len(windows) if windows is not None else 0
-    print("%s: %s" % (heading, count))
-    if not windows:
-        print(" - (none)")
-        return
-    for index, window in enumerate(windows, 1):
-        try:
-            dump_one_window(index, window)
-        except Exception as exc:
-            print(" [%s] could not dump: %s" % (index, exc))
-
-
-def collect_windows(desktop, **kwargs):
-    try:
-        return desktop.windows(**kwargs)
-    except Exception as exc:
-        print(" - could not list:", exc)
-        return []
-
-
-def print_top_level_windows(desktop):
-    print("Looking for Jockey window titled:", repr(TARGET))
-    print("This lists every top-level window this process can see (no first-N cap).")
-    print("If Shoper/Jockey is on screen but missing here, run PowerShell as admin.")
-    print_window_list("UIA visible top-level", collect_windows(desktop))
-    print_window_list("UIA all top-level", collect_windows(desktop, visible_only=False))
-    try:
-        win32 = Desktop(backend="win32")
-    except Exception as exc:
-        print("Could not open win32 backend:", exc)
-        return
-    print_window_list("Win32 visible top-level", collect_windows(win32))
-    print_window_list("Win32 all top-level", collect_windows(win32, visible_only=False))
-    sys.stdout.flush()
-
-
 def find_jockey_window(desktop):
     for window in desktop.windows():
         if norm(label_of(window)) == norm(TARGET):
@@ -396,7 +332,6 @@ def main():
     desktop = Desktop(backend="uia")
 
     invoice_numbers = invoice_numbers_from_cli()
-    print_top_level_windows(desktop)
     jockey = find_jockey_window(desktop)
     if not jockey:
         raise SystemExit("Could not find Jockey MainMenu window.")
