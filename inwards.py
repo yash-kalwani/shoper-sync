@@ -540,11 +540,30 @@ def main():
     time.sleep(0.2)
     reason.type_keys("{F2}")
     print("Pressed F2")
-    time.sleep(0.3)
-    print("Stopped after reason code")
+
+    print("Waiting for Browse (timeout 5 min, check every 5s)")
+    browse = find_named_window(
+        desktop,
+        receipt,
+        BROWSE_WINDOW,
+        timeout=BROWSE_TIMEOUT,
+        poll=BROWSE_POLL,
+        log_checks=True,
+    )
+    if not browse:
+        raise SystemExit("Timed out waiting for Browse.")
+    print("Focusing Browse")
+    if not focus_element(browse):
+        raise SystemExit("Could not focus Browse.")
+    time.sleep(0.2)
+    browse.type_keys("{DOWN}")
+    time.sleep(0.2)
+    browse.type_keys("{ENTER}")
+    print("Selected Browse item")
+    print("Stopped after reason code Browse")
     return
 
-    # AutomationId 4 is Supplier ID
+    # AutomationId 4 is Supplier ID (not the next step after reason code)
     # field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
     # if not field4:
     #     raise SystemExit("Could not find control AutomationId 4.")
