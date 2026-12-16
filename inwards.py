@@ -606,6 +606,7 @@ def main():
     supplier_browse.type_keys("{ENTER}")
     print("Selected Supplier Browse item")
 
+    # Step 4: Ref / DC No
     field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
     if not field5:
         raise SystemExit("Could not find control AutomationId 5.")
@@ -614,7 +615,6 @@ def main():
     field5.type_keys("{F2}")
     print("Pressed F2 on AutomationId 5")
 
-    # Step 4: Ref / DC No
     print("Focusing Goods Receipt")
     receipt.set_focus()
     time.sleep(0.2)
