@@ -23,6 +23,7 @@ TRANSACTION_TYPE_AUTOMATION_ID = "3"
 FIELD_4_AUTOMATION_ID = "4"  # Supplier ID — rename later if we tidy var names
 FIELD_5_AUTOMATION_ID = "5"
 REASON_CODE_AUTOMATION_ID = "8"  # Reason code — last focused AutomationId before we stop
+AMOUNT_AUTOMATION_ID = "60"  # rupee amount, Edit (50004), no name
 BROWSE_WINDOW = "browse"
 REF_DC_BROWSE = "ref./ dc no browse"
 BROWSE_TIMEOUT = 300
@@ -220,6 +221,19 @@ def find_by_automation_id(root, auto_id):
         if automation_id_of(el) == auto_id:
             return el
     return None
+
+
+def edit_text_of(el):
+    try:
+        val = el.get_value()
+        if val:
+            return val
+    except Exception:
+        pass
+    try:
+        return el.window_text() or ""
+    except Exception:
+        return ""
 
 
 def has_scrollbar(el):
@@ -668,6 +682,34 @@ def main():
     time.sleep(0.2)
     goods_inwards_win.type_keys("{ENTER}")
     print("Pressed Enter on Goods Inwards")
+
+    print("Waiting for AutomationId 60 (rupee amount)")
+    amount = None
+    end = time.time() + BROWSE_TIMEOUT
+    while time.time() < end:
+        amount = find_by_automation_id(receipt, AMOUNT_AUTOMATION_ID)
+        if not amount:
+            try:
+                amount = find_by_automation_id(goods_inwards_win, AMOUNT_AUTOMATION_ID)
+            except Exception:
+                pass
+        if amount:
+            break
+        print("Checking for AutomationId 60")
+        time.sleep(BROWSE_POLL)
+    if not amount:
+        raise SystemExit("Could not find control AutomationId 60.")
+    print("Focusing AutomationId 60")
+    amount.click_input()
+    value = ""
+    populated_end = time.time() + 30
+    while time.time() < populated_end:
+        value = edit_text_of(amount)
+        if str(value).strip():
+            break
+        time.sleep(0.3)
+    print("Invoice rupee amount:", value)
+    return
 
 
 if __name__ == "__main__":
