@@ -23,7 +23,7 @@ TRANSACTION_TYPE_AUTOMATION_ID = "3"
 FIELD_4_AUTOMATION_ID = "4"  # Supplier ID — rename later if we tidy var names
 FIELD_5_AUTOMATION_ID = "5"
 REASON_CODE_AUTOMATION_ID = "8"  # Reason code — last focused AutomationId before we stop
-AMOUNT_AUTOMATION_ID = "60"  # rupee amount, Edit (50004), no name
+DC_INV_TOTAL_AUTOMATION_ID = "60"  # DC/Inv total, Edit (50004), no name
 BROWSE_WINDOW = "browse"
 REF_DC_BROWSE = "ref./ dc no browse"
 BROWSE_TIMEOUT = 300
@@ -648,7 +648,7 @@ def main():
     ref_browse.type_keys("{ENTER}")
     print("Selected Ref./ DC No Browse item")
     
-    print("Focusing Goods Receipt")
+    print("Inward bill selected tabbing 4 times so that the bill loads in the UI")
     receipt.set_focus()
     time.sleep(0.2)
     print("Pressing Tab")
@@ -664,7 +664,7 @@ def main():
     receipt.type_keys("{TAB}")
     print("Pressed Tab 4 times")
 
-    print("Waiting for Goods Inwards window (timeout 5 min, check every 5s)")
+    print("Waiting for Mismatch amount notification (timeout 5 min, check every 5s)")
     goods_inwards_win = find_named_window(
         desktop,
         receipt,
@@ -675,40 +675,43 @@ def main():
     )
     if not goods_inwards_win:
         raise SystemExit("Timed out waiting for Goods Inwards window.")
-    print("Found Goods Inwards")
-    print("Focusing Goods Inwards")
+    print("Found Mismatch amount notification")
+    print("Focusing Mismatch amount notification")
     if not focus_element(goods_inwards_win):
-        raise SystemExit("Could not focus Goods Inwards.")
+        raise SystemExit("Could not focus Mismatch amount notification.")
     time.sleep(0.2)
     goods_inwards_win.type_keys("{ENTER}")
-    print("Pressed Enter on Goods Inwards")
+    print("Pressed Enter on Mismatch amount notification")
 
-    print("Waiting for AutomationId 60 (rupee amount)")
-    amount = None
+    # DC/Inv total amount
+    print("Waiting for DC/Inv total")
+    dc_inv_total = None
     end = time.time() + BROWSE_TIMEOUT
     while time.time() < end:
-        amount = find_by_automation_id(receipt, AMOUNT_AUTOMATION_ID)
-        if not amount:
+        dc_inv_total = find_by_automation_id(receipt, DC_INV_TOTAL_AUTOMATION_ID)
+        if not dc_inv_total:
             try:
-                amount = find_by_automation_id(goods_inwards_win, AMOUNT_AUTOMATION_ID)
+                dc_inv_total = find_by_automation_id(
+                    goods_inwards_win, DC_INV_TOTAL_AUTOMATION_ID
+                )
             except Exception:
                 pass
-        if amount:
+        if dc_inv_total:
             break
-        print("Checking for AutomationId 60")
+        print("Checking for DC/Inv total")
         time.sleep(BROWSE_POLL)
-    if not amount:
-        raise SystemExit("Could not find control AutomationId 60.")
-    print("Focusing AutomationId 60")
-    amount.click_input()
+    if not dc_inv_total:
+        raise SystemExit("Could not find DC/Inv total.")
+    print("Focusing DC/Inv total")
+    dc_inv_total.click_input()
     value = ""
     populated_end = time.time() + 30
     while time.time() < populated_end:
-        value = edit_text_of(amount)
+        value = edit_text_of(dc_inv_total)
         if str(value).strip():
             break
         time.sleep(0.3)
-    print("Invoice rupee amount:", value)
+    print("DC/Inv total:", value)
     return
 
 
