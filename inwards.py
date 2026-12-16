@@ -577,47 +577,51 @@ def main():
     # time.sleep(0.5)
 
     # --- Part 2: Shoper Good Inwards ---
-    shoper = find_shoper_main(desktop)
-    if not shoper:
-        raise SystemExit("Could not find Shoper main window.")
+    receipt = find_goods_receipt(desktop)
+    if receipt:
+        print("Goods Receipt already open:", label_of(receipt))
+    else:
+        shoper = find_shoper_main(desktop)
+        if not shoper:
+            raise SystemExit("Could not find Shoper main window.")
 
-    print("Focusing:", label_of(shoper))
-    shoper.set_focus()
-    time.sleep(0.3)
+        print("Focusing:", label_of(shoper))
+        shoper.set_focus()
+        time.sleep(0.3)
 
-    stock = find_named_menu_item(shoper, STOCK_MENU)
-    if not stock:
-        raise SystemExit("Could not find Stock menu item.")
+        stock = find_named_menu_item(shoper, STOCK_MENU)
+        if not stock:
+            raise SystemExit("Could not find Stock menu item.")
 
-    print("Clicking Stock")
-    stock.click_input()
-    time.sleep(0.5)
+        print("Clicking Stock")
+        stock.click_input()
+        time.sleep(0.5)
 
-    goods = find_named_menu_item(stock, GOODS_INWARDS)
-    if not goods:
-        goods = find_named_menu_item(stock, "goods inwards")
-    if not goods:
-        goods = find_named_menu_item(shoper, GOODS_INWARDS)
-    if not goods:
-        goods = find_named_menu_item(shoper, "goods inwards")
-    if not goods:
-        raise SystemExit("Could not find Good Inwards menu item.")
+        goods = find_named_menu_item(stock, GOODS_INWARDS)
+        if not goods:
+            goods = find_named_menu_item(stock, "goods inwards")
+        if not goods:
+            goods = find_named_menu_item(shoper, GOODS_INWARDS)
+        if not goods:
+            goods = find_named_menu_item(shoper, "goods inwards")
+        if not goods:
+            raise SystemExit("Could not find Good Inwards menu item.")
 
-    print("Clicking:", label_of(goods))
-    goods.click_input()
-    print("Clicked Good Inwards")
+        print("Clicking:", label_of(goods))
+        goods.click_input()
+        print("Clicked Good Inwards")
 
-    print("Waiting for Goods Receipt (timeout 5 min, check every 5s)")
-    receipt = find_named_window(
-        desktop,
-        shoper,
-        GOODS_RECEIPT,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not receipt:
-        raise SystemExit("Timed out waiting for Goods Receipt.")
+        print("Waiting for Goods Receipt (timeout 5 min, check every 5s)")
+        receipt = find_named_window(
+            desktop,
+            shoper,
+            GOODS_RECEIPT,
+            timeout=BROWSE_TIMEOUT,
+            poll=BROWSE_POLL,
+            log_checks=True,
+        )
+        if not receipt:
+            raise SystemExit("Timed out waiting for Goods Receipt.")
 
     print("Focusing:", label_of(receipt))
     receipt.set_focus()
