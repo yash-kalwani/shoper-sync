@@ -28,6 +28,7 @@ DC_INV_TOTAL_AUTOMATION_ID = "60"  # DC/Inv total, Edit (50004), no name
 BROWSE_WINDOW = "browse"
 REF_DC_BROWSE = "ref./ dc no browse"
 BROWSE_TIMEOUT = 300
+REF_DC_BROWSE_TIMEOUT = 420  # 7 min
 BROWSE_POLL = 5
 
 
@@ -655,12 +656,12 @@ def main():
     print("Pressing F2 on AutomationId 5 (this step takes time)")
     field5.type_keys("{F2}")
 
-    print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
+    print("Waiting for Ref./ DC No Browse (timeout 7 min, check every 5s)")
     ref_browse = find_named_window(
         desktop,
         receipt,
         REF_DC_BROWSE,
-        timeout=BROWSE_TIMEOUT,
+        timeout=REF_DC_BROWSE_TIMEOUT,
         poll=BROWSE_POLL,
         log_checks=True,
     )
