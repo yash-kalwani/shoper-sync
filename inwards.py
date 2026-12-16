@@ -319,11 +319,6 @@ def round_dc_inv_total(text):
     except InvalidOperation:
         return None
     frac = amount - amount.to_integral_value(rounding=ROUND_FLOOR)
-    if frac == 0:
-        return amount
-    # TODO: handle when decimal is exactly .50
-    if frac == Decimal("0.50"):
-        return amount
     if frac > Decimal("0.50"):
         return amount.to_integral_value(rounding=ROUND_CEILING)
     return amount.to_integral_value(rounding=ROUND_FLOOR)
@@ -809,7 +804,6 @@ def main():
             print("Checking for DC/Inv total amount")
             time.sleep(BROWSE_POLL)
         print("DC/Inv total:", value)
-        # Round: > .50 up, < .50 down. Exactly .50 is not handled yet.
         rounded = round_dc_inv_total(value)
         if rounded is None:
             print("Could not parse DC/Inv total for rounding")
