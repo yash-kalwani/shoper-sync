@@ -710,29 +710,21 @@ def main():
     print("Pressed Enter on Mismatch amount notification")
 
     # DC/Inv total amount (AutomationId 60, unnamed Edit).
-    # 5 min poll below is leftover from testing this field in isolation;
-    # after mismatch Enter the control should already be on Goods Receipt.
-    print("Waiting for DC/Inv total")
-    dc_inv_total = None
-    end = time.time() + BROWSE_TIMEOUT
-    while time.time() < end:
-        dc_inv_total = find_by_automation_id(receipt, DC_INV_TOTAL_AUTOMATION_ID)
-        if dc_inv_total:
-            break
-        print("Checking for DC/Inv total")
-        time.sleep(BROWSE_POLL)
+    dc_inv_total = find_by_automation_id(receipt, DC_INV_TOTAL_AUTOMATION_ID)
     if not dc_inv_total:
         raise SystemExit("Could not find DC/Inv total.")
     print("Focusing DC/Inv total")
     dc_inv_total.click_input()
     # Amount fills in after mismatch Enter; wait until the edit has text.
+    print("Waiting for DC/Inv total amount (timeout 5 min, check every 5s)")
     value = ""
-    populated_end = time.time() + 30
+    populated_end = time.time() + BROWSE_TIMEOUT
     while time.time() < populated_end:
         value = edit_text_of(dc_inv_total)
         if str(value).strip():
             break
-        time.sleep(0.3)
+        print("Checking for DC/Inv total amount")
+        time.sleep(BROWSE_POLL)
     print("DC/Inv total:", value)
     # Round: > .50 up, < .50 down. Exactly .50 is not handled yet.
     rounded = round_dc_inv_total(value)
