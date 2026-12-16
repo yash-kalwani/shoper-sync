@@ -52,15 +52,34 @@ def control_type_of(el):
         return ""
 
 
-def invoice_numbers_from_cli():
+def parse_cli():
+    usage = "Usage: py inwards.py k|c [invoice numbers...]"
     if len(sys.argv) < 2:
-        raise SystemExit("Usage: py inwards.py 4 5 6 7 8 9 10")
-    parts = []
+        raise SystemExit(usage)
+    supplier_choice = None
+    invoices = []
     for arg in sys.argv[1:]:
-        parts.extend(p.strip() for p in arg.split(",") if p.strip())
-    if not parts:
-        raise SystemExit("Usage: py inwards.py 4 5 6 7 8 9 10")
-    return ",".join(parts)
+        for part in arg.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            low = part.lower()
+            if low in ("k", "c"):
+                if supplier_choice is not None:
+                    raise SystemExit(usage)
+                supplier_choice = low
+            else:
+                invoices.append(part)
+    if supplier_choice is None:
+        raise SystemExit(usage)
+    return supplier_choice, ",".join(invoices)
+
+
+def invoice_numbers_from_cli():
+    _supplier_choice, invoice_numbers = parse_cli()
+    if not invoice_numbers:
+        raise SystemExit("Usage: py inwards.py k|c 4 5 6 7 8 9 10")
+    return invoice_numbers
 
 
 def find_jockey_window(desktop):
@@ -389,6 +408,8 @@ def ensure_jockey_window(desktop):
 
 def main():
     desktop = Desktop(backend="uia")
+    supplier_choice, invoice_numbers = parse_cli()
+    print("Supplier choice:", supplier_choice)
 
     # --- Part 1: Jockey PT Files download (commented out) ---
     # invoice_numbers = invoice_numbers_from_cli()
@@ -570,7 +591,31 @@ def main():
     time.sleep(0.2)
     field4.type_keys("{F2}")
     print("Pressed F2 on Supplier ID")
-    print("Stopped after Supplier ID F2")
+
+    print("Waiting for Supplier Browse (timeout 5 min, check every 5s)")
+    supplier_browse = find_named_window(
+        desktop,
+        receipt,
+        BROWSE_WINDOW,
+        timeout=BROWSE_TIMEOUT,
+        poll=BROWSE_POLL,
+        log_checks=True,
+    )
+    if not supplier_browse:
+        raise SystemExit("Timed out waiting for Supplier Browse.")
+    print("Focusing Supplier Browse")
+    if not focus_element(supplier_browse):
+        raise SystemExit("Could not focus Supplier Browse.")
+    time.sleep(0.2)
+    # k = Enter only (no extra Downs). c = Down twice then Enter.
+    if supplier_choice == "c":
+        supplier_browse.type_keys("{DOWN}")
+        time.sleep(0.2)
+        supplier_browse.type_keys("{DOWN}")
+        time.sleep(0.2)
+    supplier_browse.type_keys("{ENTER}")
+    print("Selected Supplier Browse item")
+    print("Stopped after Supplier ID Browse")
     return
 
     # field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
