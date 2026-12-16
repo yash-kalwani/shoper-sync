@@ -331,7 +331,7 @@ def find_named_menu_item(root, needle):
 def main():
     desktop = Desktop(backend="uia")
 
-    # invoice_numbers = invoice_numbers_from_cli()
+    invoice_numbers = invoice_numbers_from_cli()
     jockey = find_jockey_window(desktop)
     if not jockey:
         raise SystemExit("Could not find Jockey MainMenu window.")
@@ -360,203 +360,206 @@ def main():
         raise SystemExit("Could not find PT Files window.")
 
     print("Found PT Files window")
-    # edit = find_edit(pt_window)
-    # if not edit:
-    #     raise SystemExit("Could not find edit box in PT Files.")
-    #
-    # print("Typing invoice numbers:", invoice_numbers)
-    # edit.click_input()
-    # try:
-    #     edit.set_edit_text(invoice_numbers)
-    # except Exception:
-    #     edit.type_keys(invoice_numbers, with_spaces=False)
+    edit = find_edit(pt_window)
+    if not edit:
+        raise SystemExit("Could not find edit box in PT Files.")
 
-    download = find_download(pt_window)
-    if not download:
-        raise SystemExit("Could not find Download button.")
-    print("Clicking Download")
-    download.click_input()
-
-    print("Waiting for Shoper dialog (timeout 5 min)")
-    dialog = find_shoper_dialog(desktop, jockey)
-    if not dialog:
-        raise SystemExit("Timed out waiting for Shoper dialog.")
-
-    print("Shoper dialog appeared, waiting 5 seconds")
-    time.sleep(DOWNLOAD_OK_DELAY)
-    if not click_ok(dialog):
-        raise SystemExit("Could not find OK on the Shoper dialog.")
-    print("Clicked OK")
-
-    print("Closing PT Files")
+    print("Typing invoice numbers:", invoice_numbers)
+    edit.click_input()
     try:
-        pt_window.close()
+        edit.set_edit_text(invoice_numbers)
     except Exception:
-        still_open = find_pt_files_window(jockey, timeout=3)
-        if still_open:
-            still_open.close()
-    time.sleep(0.5)
+        edit.type_keys(invoice_numbers, with_spaces=False)
 
-    shoper = find_shoper_main(desktop)
-    if not shoper:
-        raise SystemExit("Could not find Shoper main window.")
+    # download = find_download(pt_window)
+    # if not download:
+    #     raise SystemExit("Could not find Download button.")
+    # print("Clicking Download")
+    # download.click_input()
+    print("Part 1 done (invoice numbers typed). Click Download manually.")
+    return
 
-    print("Focusing:", label_of(shoper))
-    shoper.set_focus()
-    time.sleep(0.3)
-
-    stock = find_named_menu_item(shoper, STOCK_MENU)
-    if not stock:
-        raise SystemExit("Could not find Stock menu item.")
-
-    print("Clicking Stock")
-    stock.click_input()
-    time.sleep(0.5)
-
-    goods = find_named_menu_item(stock, GOODS_INWARDS)
-    if not goods:
-        goods = find_named_menu_item(stock, "goods inwards")
-    if not goods:
-        goods = find_named_menu_item(shoper, GOODS_INWARDS)
-    if not goods:
-        goods = find_named_menu_item(shoper, "goods inwards")
-    if not goods:
-        raise SystemExit("Could not find Good Inwards menu item.")
-
-    print("Clicking:", label_of(goods))
-    goods.click_input()
-    print("Clicked Good Inwards")
-
-    print("Waiting for Goods Receipt (timeout 5 min, check every 5s)")
-    receipt = find_named_window(
-        desktop,
-        shoper,
-        GOODS_RECEIPT,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not receipt:
-        raise SystemExit("Timed out waiting for Goods Receipt.")
-
-    print("Focusing:", label_of(receipt))
-    receipt.set_focus()
-    time.sleep(0.3)
-
-    add = find_add(receipt)
-    if not add:
-        raise SystemExit("Could not find Add.")
-    print("Clicking Add")
-    add.click_input()
-    time.sleep(0.1)
-
-    combo = find_transaction_type_combo(receipt)
-    if not combo:
-        raise SystemExit("Could not find Transaction Type ComboBox (AutomationId 3).")
-
-    open_btn = find_open_button(combo)
-    if not open_btn:
-        raise SystemExit("Could not find Open on the Transaction Type ComboBox.")
-    print("Clicking Open")
-    open_btn.click_input()
-    time.sleep(0.1)
-    print("Pressing Down")
-    combo.type_keys("{DOWN}")
-    time.sleep(0.1)
-    combo.type_keys("{ENTER}")
-    print("Pressed Enter")
-    time.sleep(0.1)
-
-    reason = find_by_automation_id(receipt, REASON_CODE_AUTOMATION_ID)
-    if not reason:
-        raise SystemExit("Could not find control AutomationId 8.")
-    print("Clicking AutomationId 8")
-    reason.click_input()
-    time.sleep(0.2)
-    reason.type_keys("{F2}")
-    print("Pressed F2")
-    time.sleep(0.3)
-
-    field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
-    if not field4:
-        raise SystemExit("Could not find control AutomationId 4.")
-    print("Found AutomationId 4")
-
-    pane = find_scroll_pane_near(field4, receipt)
-    if not pane:
-        raise SystemExit("Could not find list pane near AutomationId 4.")
-    print("Focusing pane")
-    if not focus_element(pane):
-        raise SystemExit("Could not focus list pane.")
-    time.sleep(0.2)
-    pane.type_keys("{DOWN}")
-    time.sleep(0.2)
-    pane.type_keys("{ENTER}")
-    print("Selected pane item")
-    time.sleep(0.3)
-
-    field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
-    if not field5:
-        raise SystemExit("Could not find control AutomationId 5.")
-    print("Focusing AutomationId 5")
-    field5.click_input()
-    field5.type_keys("{F2}")
-    print("Pressed F2 on AutomationId 5")
-
-    print("Waiting for Browse (timeout 5 min, check every 5s)")
-    browse = find_named_window(
-        desktop,
-        receipt,
-        BROWSE_WINDOW,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not browse:
-        raise SystemExit("Timed out waiting for Browse.")
-    print("Found Browse")
-
-    search = find_named_group(browse, SEARCH_RESULT)
-    if not search:
-        search = find_named_group(receipt, SEARCH_RESULT)
-    if not search:
-        raise SystemExit("Could not find Search Result group.")
-    print("Focusing Search Result")
-    if not focus_element(search):
-        raise SystemExit("Could not focus Search Result.")
-    time.sleep(0.2)
-    search.type_keys("{DOWN}")
-    time.sleep(0.2)
-    search.type_keys("{DOWN}")
-    time.sleep(0.2)
-    search.type_keys("{ENTER}")
-    print("Selected Search Result item")
-    time.sleep(0.3)
-
-    print("Focusing Goods Receipt")
-    receipt.set_focus()
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    print("Pressing Tab")
-    receipt.type_keys("{TAB}")
-    time.sleep(0.2)
-    receipt.type_keys("{F2}")
-    print("Pressed F2")
-
-    print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
-    ref_browse = find_named_window(
-        desktop,
-        receipt,
-        REF_DC_BROWSE,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not ref_browse:
-        raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
-    print("Found Ref./ DC No Browse")
+    # --- Part 2: Shoper Good Inwards (commented out) ---
+    # print("Waiting for Shoper dialog (timeout 5 min)")
+    # dialog = find_shoper_dialog(desktop, jockey)
+    # if not dialog:
+    #     raise SystemExit("Timed out waiting for Shoper dialog.")
+    #
+    # print("Shoper dialog appeared, waiting 5 seconds")
+    # time.sleep(DOWNLOAD_OK_DELAY)
+    # if not click_ok(dialog):
+    #     raise SystemExit("Could not find OK on the Shoper dialog.")
+    # print("Clicked OK")
+    #
+    # print("Closing PT Files")
+    # try:
+    #     pt_window.close()
+    # except Exception:
+    #     still_open = find_pt_files_window(jockey, timeout=3)
+    #     if still_open:
+    #         still_open.close()
+    # time.sleep(0.5)
+    #
+    # shoper = find_shoper_main(desktop)
+    # if not shoper:
+    #     raise SystemExit("Could not find Shoper main window.")
+    #
+    # print("Focusing:", label_of(shoper))
+    # shoper.set_focus()
+    # time.sleep(0.3)
+    #
+    # stock = find_named_menu_item(shoper, STOCK_MENU)
+    # if not stock:
+    #     raise SystemExit("Could not find Stock menu item.")
+    #
+    # print("Clicking Stock")
+    # stock.click_input()
+    # time.sleep(0.5)
+    #
+    # goods = find_named_menu_item(stock, GOODS_INWARDS)
+    # if not goods:
+    #     goods = find_named_menu_item(stock, "goods inwards")
+    # if not goods:
+    #     goods = find_named_menu_item(shoper, GOODS_INWARDS)
+    # if not goods:
+    #     goods = find_named_menu_item(shoper, "goods inwards")
+    # if not goods:
+    #     raise SystemExit("Could not find Good Inwards menu item.")
+    #
+    # print("Clicking:", label_of(goods))
+    # goods.click_input()
+    # print("Clicked Good Inwards")
+    #
+    # print("Waiting for Goods Receipt (timeout 5 min, check every 5s)")
+    # receipt = find_named_window(
+    #     desktop,
+    #     shoper,
+    #     GOODS_RECEIPT,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not receipt:
+    #     raise SystemExit("Timed out waiting for Goods Receipt.")
+    #
+    # print("Focusing:", label_of(receipt))
+    # receipt.set_focus()
+    # time.sleep(0.3)
+    #
+    # add = find_add(receipt)
+    # if not add:
+    #     raise SystemExit("Could not find Add.")
+    # print("Clicking Add")
+    # add.click_input()
+    # time.sleep(0.1)
+    #
+    # combo = find_transaction_type_combo(receipt)
+    # if not combo:
+    #     raise SystemExit("Could not find Transaction Type ComboBox (AutomationId 3).")
+    #
+    # open_btn = find_open_button(combo)
+    # if not open_btn:
+    #     raise SystemExit("Could not find Open on the Transaction Type ComboBox.")
+    # print("Clicking Open")
+    # open_btn.click_input()
+    # time.sleep(0.1)
+    # print("Pressing Down")
+    # combo.type_keys("{DOWN}")
+    # time.sleep(0.1)
+    # combo.type_keys("{ENTER}")
+    # print("Pressed Enter")
+    # time.sleep(0.1)
+    #
+    # reason = find_by_automation_id(receipt, REASON_CODE_AUTOMATION_ID)
+    # if not reason:
+    #     raise SystemExit("Could not find control AutomationId 8.")
+    # print("Clicking AutomationId 8")
+    # reason.click_input()
+    # time.sleep(0.2)
+    # reason.type_keys("{F2}")
+    # print("Pressed F2")
+    # time.sleep(0.3)
+    #
+    # field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
+    # if not field4:
+    #     raise SystemExit("Could not find control AutomationId 4.")
+    # print("Found AutomationId 4")
+    #
+    # pane = find_scroll_pane_near(field4, receipt)
+    # if not pane:
+    #     raise SystemExit("Could not find list pane near AutomationId 4.")
+    # print("Focusing pane")
+    # if not focus_element(pane):
+    #     raise SystemExit("Could not focus list pane.")
+    # time.sleep(0.2)
+    # pane.type_keys("{DOWN}")
+    # time.sleep(0.2)
+    # pane.type_keys("{ENTER}")
+    # print("Selected pane item")
+    # time.sleep(0.3)
+    #
+    # field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
+    # if not field5:
+    #     raise SystemExit("Could not find control AutomationId 5.")
+    # print("Focusing AutomationId 5")
+    # field5.click_input()
+    # field5.type_keys("{F2}")
+    # print("Pressed F2 on AutomationId 5")
+    #
+    # print("Waiting for Browse (timeout 5 min, check every 5s)")
+    # browse = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     BROWSE_WINDOW,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not browse:
+    #     raise SystemExit("Timed out waiting for Browse.")
+    # print("Found Browse")
+    #
+    # search = find_named_group(browse, SEARCH_RESULT)
+    # if not search:
+    #     search = find_named_group(receipt, SEARCH_RESULT)
+    # if not search:
+    #     raise SystemExit("Could not find Search Result group.")
+    # print("Focusing Search Result")
+    # if not focus_element(search):
+    #     raise SystemExit("Could not focus Search Result.")
+    # time.sleep(0.2)
+    # search.type_keys("{DOWN}")
+    # time.sleep(0.2)
+    # search.type_keys("{DOWN}")
+    # time.sleep(0.2)
+    # search.type_keys("{ENTER}")
+    # print("Selected Search Result item")
+    # time.sleep(0.3)
+    #
+    # print("Focusing Goods Receipt")
+    # receipt.set_focus()
+    # time.sleep(0.2)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # time.sleep(0.2)
+    # print("Pressing Tab")
+    # receipt.type_keys("{TAB}")
+    # time.sleep(0.2)
+    # receipt.type_keys("{F2}")
+    # print("Pressed F2")
+    #
+    # print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
+    # ref_browse = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     REF_DC_BROWSE,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not ref_browse:
+    #     raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
+    # print("Found Ref./ DC No Browse")
 
 
 if __name__ == "__main__":
