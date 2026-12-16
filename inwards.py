@@ -62,6 +62,29 @@ def invoice_numbers_from_cli():
     return ",".join(parts)
 
 
+def print_top_level_windows(desktop):
+    print("Looking for Jockey window titled:", repr(TARGET))
+    print("Top-level windows:")
+    try:
+        windows = desktop.windows()
+    except Exception as exc:
+        print(" - could not list:", exc)
+        return
+    if not windows:
+        print(" - (none)")
+        return
+    for window in windows:
+        try:
+            text = window.window_text() or ""
+        except Exception:
+            text = ""
+        try:
+            name = window.element_info.name or ""
+        except Exception:
+            name = ""
+        print(" -", repr(text), "| name:", repr(name), "|", control_type_of(window))
+
+
 def find_jockey_window(desktop):
     for window in desktop.windows():
         if norm(label_of(window)) == norm(TARGET):
@@ -332,6 +355,7 @@ def main():
     desktop = Desktop(backend="uia")
 
     invoice_numbers = invoice_numbers_from_cli()
+    print_top_level_windows(desktop)
     jockey = find_jockey_window(desktop)
     if not jockey:
         raise SystemExit("Could not find Jockey MainMenu window.")
