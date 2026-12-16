@@ -535,6 +535,7 @@ def main():
     add.click_input()
     time.sleep(0.1)
 
+    # Step 1: Transaction type
     combo = find_transaction_type_combo(receipt)
     if not combo:
         raise SystemExit("Could not find Transaction Type ComboBox (AutomationId 3).")
@@ -552,7 +553,7 @@ def main():
     print("Pressed Enter")
     time.sleep(0.1)
 
-    # Last focused AutomationId is 8 = Reason code
+    # Step 2: Reason code
     reason = find_by_automation_id(receipt, REASON_CODE_AUTOMATION_ID)
     if not reason:
         raise SystemExit("Could not find control AutomationId 8.")
@@ -582,7 +583,7 @@ def main():
     browse.type_keys("{ENTER}")
     print("Selected Browse item")
 
-    # AutomationId 4 is Supplier ID — focus and F2
+    # Step 3: Supplier ID
     field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
     if not field4:
         raise SystemExit("Could not find control AutomationId 4.")
@@ -654,6 +655,7 @@ def main():
     print("Selected Search Result item")
     time.sleep(0.3)
 
+    # Step 4: Ref / DC No
     print("Focusing Goods Receipt")
     receipt.set_focus()
     time.sleep(0.2)
