@@ -9,3 +9,8 @@
 - generating daily reports at night
 
 - order scanning remotely via phone
+
+
+# Next up
+
+- we do gst work or we outstanding computation work
