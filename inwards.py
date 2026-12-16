@@ -607,13 +607,13 @@ def main():
     # print("Selected Supplier Browse item")
 
     # Step 4: Ref / DC No
-    field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
-    if not field5:
-        raise SystemExit("Could not find control AutomationId 5.")
-    print("Focusing AutomationId 5")
-    field5.click_input()
-    print("Pressing F2 on AutomationId 5 (this step takes time)")
-    field5.type_keys("{F2}")
+    # field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
+    # if not field5:
+    #     raise SystemExit("Could not find control AutomationId 5.")
+    # print("Focusing AutomationId 5")
+    # field5.click_input()
+    # print("Pressing F2 on AutomationId 5 (this step takes time)")
+    # field5.type_keys("{F2}")
 
     print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
     ref_browse = find_named_window(
@@ -632,8 +632,8 @@ def main():
         raise SystemExit("Could not focus Ref./ DC No Browse.")
     time.sleep(0.2)
     ref_browse.type_keys("{DOWN}")
-    time.sleep(0.2)
-    ref_browse.type_keys("{ENTER}")
+    # time.sleep(0.2)
+    # ref_browse.type_keys("{ENTER}")
     print("Selected Ref./ DC No Browse item")
 
 
