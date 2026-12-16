@@ -428,6 +428,9 @@ def main():
     except Exception:
         edit.type_keys(invoice_numbers, with_spaces=False)
 
+    # Rare dialog after Download: window "Pt File Downloader" (ControlType Window 50032)
+    # with OK (ControlType Button 50000). Text: "This Invoice Number Has Been Already
+    # Downloaded: ${invoice number}. Kindly Do The Inward." Handle later if it appears.
     download = find_download(pt_window)
     if not download:
         raise SystemExit("Could not find Download button.")
