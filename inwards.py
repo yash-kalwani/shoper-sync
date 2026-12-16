@@ -554,6 +554,7 @@ def main():
     time.sleep(0.1)
 
     # Step 2: Reason code
+    # Last focused AutomationId is 8 = Reason code
     reason = find_by_automation_id(receipt, REASON_CODE_AUTOMATION_ID)
     if not reason:
         raise SystemExit("Could not find control AutomationId 8.")
@@ -584,6 +585,7 @@ def main():
     print("Selected Browse item")
 
     # Step 3: Supplier ID
+    # AutomationId 4 is Supplier ID — focus and F2
     field4 = find_by_automation_id(receipt, FIELD_4_AUTOMATION_ID)
     if not field4:
         raise SystemExit("Could not find control AutomationId 4.")
