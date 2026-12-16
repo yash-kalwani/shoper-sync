@@ -606,27 +606,27 @@ def main():
     supplier_browse.type_keys("{ENTER}")
     print("Selected Supplier Browse item")
 
-    # Step 4: Ref / DC No
-    field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
-    if not field5:
-        raise SystemExit("Could not find control AutomationId 5.")
-    print("Focusing AutomationId 5")
-    field5.click_input()
-    field5.type_keys("{F2}")
-    print("Pressed F2 on AutomationId 5")
+    # # Step 4: Ref / DC No
+    # field5 = find_by_automation_id(receipt, FIELD_5_AUTOMATION_ID)
+    # if not field5:
+    #     raise SystemExit("Could not find control AutomationId 5.")
+    # print("Focusing AutomationId 5")
+    # field5.click_input()
+    # field5.type_keys("{F2}")
+    # print("Pressed F2 on AutomationId 5")
 
-    print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
-    ref_browse = find_named_window(
-        desktop,
-        receipt,
-        REF_DC_BROWSE,
-        timeout=BROWSE_TIMEOUT,
-        poll=BROWSE_POLL,
-        log_checks=True,
-    )
-    if not ref_browse:
-        raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
-    print("Found Ref./ DC No Browse")
+    # print("Waiting for Ref./ DC No Browse (timeout 5 min, check every 5s)")
+    # ref_browse = find_named_window(
+    #     desktop,
+    #     receipt,
+    #     REF_DC_BROWSE,
+    #     timeout=BROWSE_TIMEOUT,
+    #     poll=BROWSE_POLL,
+    #     log_checks=True,
+    # )
+    # if not ref_browse:
+    #     raise SystemExit("Timed out waiting for Ref./ DC No Browse.")
+    # print("Found Ref./ DC No Browse")
 
 
 if __name__ == "__main__":
