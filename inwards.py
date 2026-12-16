@@ -709,7 +709,9 @@ def main():
     goods_inwards_win.type_keys("{ENTER}")
     print("Pressed Enter on Mismatch amount notification")
 
-    # DC/Inv total amount
+    # DC/Inv total amount (AutomationId 60, unnamed Edit).
+    # 5 min poll below is leftover from testing this field in isolation;
+    # after mismatch Enter the control should already be on Goods Receipt.
     print("Waiting for DC/Inv total")
     dc_inv_total = None
     end = time.time() + BROWSE_TIMEOUT
@@ -723,6 +725,7 @@ def main():
         raise SystemExit("Could not find DC/Inv total.")
     print("Focusing DC/Inv total")
     dc_inv_total.click_input()
+    # Amount fills in after mismatch Enter; wait until the edit has text.
     value = ""
     populated_end = time.time() + 30
     while time.time() < populated_end:
@@ -731,6 +734,7 @@ def main():
             break
         time.sleep(0.3)
     print("DC/Inv total:", value)
+    # Round: > .50 up, < .50 down. Exactly .50 is not handled yet.
     rounded = round_dc_inv_total(value)
     if rounded is None:
         print("Could not parse DC/Inv total for rounding")
