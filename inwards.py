@@ -581,8 +581,8 @@ def main():
     # time.sleep(0.5)
 
     # --- Part 2: Shoper Good Inwards ---
-    for index, invoice in enumerate(invoices, 1):
-        print("Part 2 invoice", index, "of", len(invoices), ":", invoice)
+    for index, _invoice in enumerate(invoices, 1):
+        print("Part 2 loop", index, "of", len(invoices))
         receipt = find_goods_receipt(desktop)
         if receipt:
             print("Goods Receipt already open:", label_of(receipt))
