@@ -50,3 +50,13 @@ now back to jockey customisation
 1. click on Jockey customization, from the drop-down, click on Batch Migration.
 2. In the new modal, there will be an update button. Click on it.
 2.1 modal does not close on its own. We need to close it.
+
+
+## Script inwards
+
+date - 16 Dec 2026
+notes - 4 bills here, dont have the bill number here. Praivn and my script did it together
+
+date - 17 Dec 2026
+bill number - 2603561281
+notes - amt was 252438 and my script rounded it down since the value in shoper was less than .5 but in physical bill was more than .5 need to adjust against tally
