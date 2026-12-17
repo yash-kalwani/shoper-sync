@@ -11,6 +11,7 @@ TARGET = "MainMenu"
 MENU_ITEM = "jockey customization"
 PTFILES_ITEM = "ptfiles"
 PT_FILES_WINDOW = "pt files"
+PT_FILE_DOWNLOADER = "pt file downloader"  # Window (50032) at end of part 1
 SHOPER_DIALOG = "shoper"
 SHOPER_MAIN = "Shoper -  (MH-SAINATH ENTERPRISES - MDC)"
 STOCK_MENU = "stock"
@@ -580,6 +581,25 @@ def main():
         if still_open:
             still_open.close()
     time.sleep(0.5)
+
+    print("Waiting for Pt File Downloader (timeout 5 min, check every 5s)")
+    pt_downloader = find_named_window(
+        desktop,
+        jockey,
+        PT_FILE_DOWNLOADER,
+        timeout=DOWNLOAD_DIALOG_TIMEOUT,
+        poll=BROWSE_POLL,
+        log_checks=True,
+    )
+    if not pt_downloader:
+        raise SystemExit("Timed out waiting for Pt File Downloader.")
+    print("Found Pt File Downloader")
+    print("Focusing Pt File Downloader")
+    if not focus_element(pt_downloader):
+        raise SystemExit("Could not focus Pt File Downloader.")
+    time.sleep(0.2)
+    pt_downloader.type_keys("{ENTER}")
+    print("Pressed Enter on Pt File Downloader")
 
     # --- Part 2: Shoper Good Inwards ---
 #     for index, _invoice in enumerate(invoices, 1):
