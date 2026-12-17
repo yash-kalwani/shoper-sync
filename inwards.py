@@ -582,7 +582,7 @@ def main():
             still_open.close()
     time.sleep(0.5)
 
-    print("Waiting for Pt File Downloader (timeout 5 min, check every 5s)")
+    print("Waiting for pt file download confirmation modal (timeout 5 min, check every 5s)")
     pt_downloader = find_named_window(
         desktop,
         jockey,
@@ -592,14 +592,14 @@ def main():
         log_checks=True,
     )
     if not pt_downloader:
-        raise SystemExit("Timed out waiting for Pt File Downloader.")
-    print("Found Pt File Downloader")
-    print("Focusing Pt File Downloader")
+        raise SystemExit("Timed out waiting for pt file download confirmation modal.")
+    print("Found pt file download confirmation modal")
+    print("Focusing pt file download confirmation modal")
     if not focus_element(pt_downloader):
-        raise SystemExit("Could not focus Pt File Downloader.")
+        raise SystemExit("Could not focus pt file download confirmation modal.")
     time.sleep(0.2)
     pt_downloader.type_keys("{ENTER}")
-    print("Pressed Enter on Pt File Downloader")
+    print("Pressed Enter on pt file download confirmation modal")
 
     # --- Part 2: Shoper Good Inwards ---
 #     for index, _invoice in enumerate(invoices, 1):
