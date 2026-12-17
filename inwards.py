@@ -507,80 +507,83 @@ def main():
         raise SystemExit("Usage: py inwards.py k|c 4 5 6 7 8 9 10")
 
     # --- Part 1: Jockey PT Files download ---
+    # Commented out so only the confirmation modal can be tested.
+#     jockey = find_jockey_window(desktop)
+#     if jockey:
+#         print("Jockey already open:", label_of(jockey))
+#     else:
+#         shoper = find_shoper_main(desktop)
+#         if not shoper:
+#             raise SystemExit("Could not find Jockey MainMenu or Shoper window.")
+#         print("Jockey not open, opening from Shoper")
+#         jockey = open_jockey_from_shoper(desktop, shoper)
+#
+#     print("Focusing:", label_of(jockey))
+#     jockey.set_focus()
+#     time.sleep(0.3)
+#
+#     item = find_jockey_menu_item(jockey)
+#     if not item:
+#         raise SystemExit("Could not find Jockey customization menu item.")
+#
+#     print("Clicking:", label_of(item))
+#     item.click_input()
+#     time.sleep(0.5)
+#
+#     ptfiles = find_ptfiles_item(item)
+#     if not ptfiles:
+#         raise SystemExit("Could not find PTFILES menu item.")
+#
+#     print("Clicking:", label_of(ptfiles))
+#     ptfiles.click_input()
+#
+#     pt_window = find_pt_files_window(jockey)
+#     if not pt_window:
+#         raise SystemExit("Could not find PT Files window.")
+#
+#     print("Found PT Files window")
+#     edit = find_edit(pt_window)
+#     if not edit:
+#         raise SystemExit("Could not find edit box in PT Files.")
+#
+#     print("Typing invoice numbers:", invoice_numbers)
+#     edit.click_input()
+#     try:
+#         edit.set_edit_text(invoice_numbers)
+#     except Exception:
+#         edit.type_keys(invoice_numbers, with_spaces=False)
+#
+#     # Rare dialog after Download: window "Pt File Downloader" (ControlType Window 50032)
+#     # with OK (ControlType Button 50000). Text: "This Invoice Number Has Been Already
+#     # Downloaded: ${invoice number}. Kindly Do The Inward." Handle later if it appears.
+#     download = find_download(pt_window)
+#     if not download:
+#         raise SystemExit("Could not find Download button.")
+#     print("Clicking Download")
+#     download.click_input()
+#     print("Part 1 done (Download clicked)")
+#
+#     print("Waiting for Shoper dialog (timeout 5 min)")
+#     dialog = find_shoper_dialog(desktop, jockey)
+#     if not dialog:
+#         raise SystemExit("Timed out waiting for Shoper dialog.")
+#
+#     print("Shoper dialog appeared, waiting 5 seconds")
+#     time.sleep(DOWNLOAD_OK_DELAY)
+#     if not click_ok(dialog):
+#         raise SystemExit("Could not find OK on the Shoper dialog.")
+#     print("Clicked OK")
+#
+#     print("Closing PT Files")
+#     try:
+#         pt_window.close()
+#     except Exception:
+#         still_open = find_pt_files_window(jockey, timeout=3)
+#         if still_open:
+#             still_open.close()
+#     time.sleep(0.5)
+
     jockey = find_jockey_window(desktop)
-    if jockey:
-        print("Jockey already open:", label_of(jockey))
-    else:
-        shoper = find_shoper_main(desktop)
-        if not shoper:
-            raise SystemExit("Could not find Jockey MainMenu or Shoper window.")
-        print("Jockey not open, opening from Shoper")
-        jockey = open_jockey_from_shoper(desktop, shoper)
-
-    print("Focusing:", label_of(jockey))
-    jockey.set_focus()
-    time.sleep(0.3)
-
-    item = find_jockey_menu_item(jockey)
-    if not item:
-        raise SystemExit("Could not find Jockey customization menu item.")
-
-    print("Clicking:", label_of(item))
-    item.click_input()
-    time.sleep(0.5)
-
-    ptfiles = find_ptfiles_item(item)
-    if not ptfiles:
-        raise SystemExit("Could not find PTFILES menu item.")
-
-    print("Clicking:", label_of(ptfiles))
-    ptfiles.click_input()
-
-    pt_window = find_pt_files_window(jockey)
-    if not pt_window:
-        raise SystemExit("Could not find PT Files window.")
-
-    print("Found PT Files window")
-    edit = find_edit(pt_window)
-    if not edit:
-        raise SystemExit("Could not find edit box in PT Files.")
-
-    print("Typing invoice numbers:", invoice_numbers)
-    edit.click_input()
-    try:
-        edit.set_edit_text(invoice_numbers)
-    except Exception:
-        edit.type_keys(invoice_numbers, with_spaces=False)
-
-    # Rare dialog after Download: window "Pt File Downloader" (ControlType Window 50032)
-    # with OK (ControlType Button 50000). Text: "This Invoice Number Has Been Already
-    # Downloaded: ${invoice number}. Kindly Do The Inward." Handle later if it appears.
-    download = find_download(pt_window)
-    if not download:
-        raise SystemExit("Could not find Download button.")
-    print("Clicking Download")
-    download.click_input()
-    print("Part 1 done (Download clicked)")
-
-    print("Waiting for Shoper dialog (timeout 5 min)")
-    dialog = find_shoper_dialog(desktop, jockey)
-    if not dialog:
-        raise SystemExit("Timed out waiting for Shoper dialog.")
-
-    print("Shoper dialog appeared, waiting 5 seconds")
-    time.sleep(DOWNLOAD_OK_DELAY)
-    if not click_ok(dialog):
-        raise SystemExit("Could not find OK on the Shoper dialog.")
-    print("Clicked OK")
-
-    print("Closing PT Files")
-    try:
-        pt_window.close()
-    except Exception:
-        still_open = find_pt_files_window(jockey, timeout=3)
-        if still_open:
-            still_open.close()
-    time.sleep(0.5)
 
     print("Waiting for pt file download confirmation modal (timeout 5 min, check every 5s)")
     pt_downloader = find_named_window(
