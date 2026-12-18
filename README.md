@@ -13,4 +13,4 @@ py -m pip install -r requirements.txt
 py -m frontend.main
 ```
 
-On this PC open `http://127.0.0.1:8080`. From a phone on the same Wi‑Fi use `https://sainath.local:8443`. The first visit shows a certificate warning; tap Advanced, then proceed. `http://sainath.local:8080` redirects there.
+On this PC open `https://127.0.0.1:9443`. From a phone on the same Wi‑Fi use `https://sainath.local:9443`. The first visit shows a certificate warning; tap Advanced, then proceed.

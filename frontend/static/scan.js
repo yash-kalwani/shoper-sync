@@ -694,7 +694,7 @@
         return;
       }
       if (!window.isSecureContext) {
-        setError("Camera is blocked on HTTP. Open https://sainath.local:8443/scan");
+        setError("Camera is blocked on HTTP. Open https://sainath.local:9443/scan");
         return;
       }
       setError(error.message || "Could not start the camera.");
