@@ -129,6 +129,16 @@
     }
   }
 
+  function resetInwardForm() {
+    invoices.length = 0;
+    form.reset();
+    cityError.hidden = true;
+    invoicesError.hidden = true;
+    invoiceInputError.hidden = true;
+    renderInvoices();
+    setStartState("idle");
+  }
+
   function addInvoice() {
     const number = invoiceInput.value.trim();
     invoiceInputError.hidden = Boolean(number);
@@ -171,7 +181,7 @@
       if (!response.ok) {
         throw new Error(errorDetail(data));
       }
-      setStartState("running", "Leave the mouse on the till until this finishes.");
+      resetInwardForm();
     } catch (error) {
       setStartState("error", error.message);
     }
