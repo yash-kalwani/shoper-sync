@@ -46,7 +46,7 @@
               id="invoice-input"
               autocomplete="off"
             >
-            <button type="button" class="btn btn-outline-primary" id="add-invoice">
+            <button type="submit" class="btn btn-outline-primary" id="add-invoice">
               Add
             </button>
           </div>
@@ -59,7 +59,7 @@
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary w-100" id="start-button">
+        <button type="button" class="btn btn-primary w-100" id="start-button">
           <span class="spinner-border spinner-border-sm me-2" id="start-spinner" role="status" hidden></span>
           <span id="start-label">Start</span>
         </button>
@@ -74,7 +74,6 @@
 <script>
   const form = document.getElementById("inward-form");
   const invoiceInput = document.getElementById("invoice-input");
-  const addButton = document.getElementById("add-invoice");
   const invoiceList = document.getElementById("invoice-list");
   const invoiceInputError = document.getElementById("invoice-input-error");
   const invoicesError = document.getElementById("invoices-error");
@@ -151,17 +150,12 @@
     renderInvoices();
   }
 
-  addButton.addEventListener("click", addInvoice);
-
-  invoiceInput.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      addInvoice();
-    }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    addInvoice();
   });
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  startButton.addEventListener("click", async () => {
     const cityValid = Boolean(form.city.value);
     const invoicesValid = invoices.length > 0;
     cityError.hidden = cityValid;
