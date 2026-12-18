@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Scan · Shoper Sync{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0" style="max-width: 36rem;">
+  <h1 class="h4 mb-1">Scan</h1>
+  <p class="text-muted mb-3">
+    Start the camera and hold the EAN bars inside the box. It reads by itself —
+    no extra tap. If a tag will not read, use <strong>Read this frame</strong>.
+  </p>
+
+  <div class="alert alert-warning" id="secure-warning" hidden>
+    Camera needs HTTPS. On the phone open
+    <code>https://sainath.local:8443/scan</code>.
+    Chrome will warn about the certificate — tap Advanced, then proceed.
+  </div>
+
+  <div class="btn-group w-100 mb-3" role="group" aria-label="What to scan">
+    <input type="radio" class="btn-check" name="scan-mode" id="mode-ean" value="ean" checked>
+    <label class="btn btn-outline-primary" for="mode-ean">EAN</label>
+    <input type="radio" class="btn-check" name="scan-mode" id="mode-all" value="all">
+    <label class="btn btn-outline-primary" for="mode-all">All barcodes</label>
+  </div>
+
+  <div class="scan-video-wrap is-idle mb-3" id="video-wrap">
+    <video id="scan-video" playsinline muted autoplay></video>
+    <div class="scan-idle">Camera is off</div>
+    <div class="scan-reticle" aria-hidden="true"></div>
+    <div class="scan-status" id="scan-status"></div>
+  </div>
+
+  <div class="d-flex gap-2 mb-2">
+    <button type="button" class="btn btn-primary flex-grow-1" id="camera-button">
+      Start camera
+    </button>
+    <button type="button" class="btn btn-outline-primary" id="read-frame" disabled>
+      Read this frame
+    </button>
+  </div>
+  <div class="d-flex gap-2 mb-2">
+    <button type="button" class="btn btn-outline-primary flex-grow-1" id="photo-button">
+      Use photo
+    </button>
+    <input type="file" id="photo-input" accept="image/*" hidden>
+  </div>
+  <select class="form-select mb-3" id="camera-select" hidden></select>
+  <p class="small text-muted mb-1" id="scan-hint">Hold the black bars in the box. It beeps when it reads.</p>
+  <p class="small text-danger mb-3" id="scan-error" hidden></p>
+
+  <div class="card shadow-sm mb-3" id="last-card">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-baseline mb-2">
+        <h2 class="h6 mb-0">Last scan</h2>
+        <span class="text-muted small" id="last-meta">Nothing yet</span>
+      </div>
+      <p class="scan-value mb-2" id="last-text">—</p>
+      <div class="mb-2" id="last-parts" hidden></div>
+      <pre class="scan-raw mb-0" id="last-raw">Scan a tag to see the full decoder output here: format, raw value, bytes, and any extra fields in the payload.</pre>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h6 mb-0">Log <span class="text-muted fw-normal" id="log-count">0</span></h2>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-sm btn-outline-primary" id="download-log" disabled>
+        Download JSON
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-primary" id="clear-log" disabled>
+        Clear
+      </button>
+    </div>
+  </div>
+  <div class="list-group scan-history" id="scan-log"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="{{ url_for('static', path='scan.js') }}"></script>
+{% endblock %}

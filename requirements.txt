@@ -2,3 +2,5 @@ pywinauto
 fastapi
 uvicorn
 jinja2
+zeroconf
+cryptography
