@@ -562,28 +562,6 @@ def main():
     download.click_input()
     print("Part 1 done (Download clicked)")
 
-    print("Waiting for Shoper dialog (timeout 5 min)")
-    dialog = find_shoper_dialog(desktop, jockey)
-    if not dialog:
-        raise SystemExit("Timed out waiting for Shoper dialog.")
-
-    print("Shoper dialog appeared, waiting 5 seconds")
-    time.sleep(DOWNLOAD_OK_DELAY)
-    if not click_ok(dialog):
-        raise SystemExit("Could not find OK on the Shoper dialog.")
-    print("Clicked OK")
-
-    print("Closing PT Files")
-    try:
-        pt_window.close()
-    except Exception:
-        still_open = find_pt_files_window(jockey, timeout=3)
-        if still_open:
-            still_open.close()
-    time.sleep(0.5)
-
-    jockey = find_jockey_window(desktop)
-
     print("Waiting for pt file download confirmation modal (timeout 5 min, check every 5s)")
     pt_downloader = find_named_window(
         desktop,
@@ -595,13 +573,28 @@ def main():
     )
     if not pt_downloader:
         raise SystemExit("Timed out waiting for pt file download confirmation modal.")
-    print("Found pt file download confirmation modal")
     print("Focusing pt file download confirmation modal")
     if not focus_element(pt_downloader):
         raise SystemExit("Could not focus pt file download confirmation modal.")
     time.sleep(0.2)
     pt_downloader.type_keys("{ENTER}")
     print("Pressed Enter on pt file download confirmation modal")
+
+    print("Closing PT Files")
+    try:
+        pt_window.close()
+    except Exception:
+        still_open = find_pt_files_window(jockey, timeout=3)
+        if still_open:
+            still_open.close()
+    time.sleep(0.5)
+
+    shoper = find_shoper_main(desktop)
+    if not shoper:
+        raise SystemExit("Could not find Shoper main window.")
+    print("Focusing:", label_of(shoper))
+    shoper.set_focus()
+    time.sleep(0.3)
 
     # --- Part 2: Shoper Good Inwards ---
     for index, _invoice in enumerate(invoices, 1):

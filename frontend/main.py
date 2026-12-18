@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import socket
 import subprocess
@@ -72,11 +73,18 @@ async def lifespan(_app: FastAPI):
     else:
         logger.warning("No LAN address; %s was not advertised", MDNS_HOSTNAME)
     yield
-    if _aiozc and _mdns_info:
-        await _aiozc.async_unregister_service(_mdns_info)
-        await _aiozc.async_close()
+    aiozc, info = _aiozc, _mdns_info
     _aiozc = None
     _mdns_info = None
+    if aiozc and info:
+        try:
+            await asyncio.wait_for(aiozc.async_unregister_service(info), timeout=1.5)
+        except Exception:
+            pass
+        try:
+            await asyncio.wait_for(aiozc.async_close(), timeout=1.5)
+        except Exception:
+            pass
 
 
 app = FastAPI(title="Shoper Sync", lifespan=lifespan)
@@ -152,4 +160,6 @@ if __name__ == "__main__":
         factory=False,
         ssl_certfile=str(cert_file),
         ssl_keyfile=str(key_file),
+        timeout_keep_alive=5,
+        timeout_graceful_shutdown=2,
     )
